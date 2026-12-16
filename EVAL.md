@@ -14,7 +14,7 @@
    - el SQL;
    - los tokens y el costo.
 
-   Se puede recalificar sin volver a llamar a la API (`geo-agente eval --recalificar corrida.jsonl`).
+   Se puede recalificar sin volver a llamar a la API (`pregunta-al-censo eval --recalificar corrida.jsonl`).
 
 ## El banco: 52 preguntas
 
@@ -219,11 +219,11 @@ WHERE cvegeo LIKE '15106%' AND GM_2020 IN ('Alto', 'Muy alto');
 ## Cómo se corre
 
 ```bash
-geo-agente eval --conjunto ajuste                    # ver fallas una por una
-geo-agente eval --conjunto reservadas                # solo puntaje agregado
-geo-agente eval --conjunto reservadas --final        # detalle completo, una vez
-geo-agente eval --modelo ninguno                     # CI: corre las referencias, debe dar 100%
-geo-agente eval --modelo claude-sonnet-5-5 --repeticiones 3
+pregunta-al-censo eval --conjunto ajuste                    # ver fallas una por una
+pregunta-al-censo eval --conjunto reservadas                # solo puntaje agregado
+pregunta-al-censo eval --conjunto reservadas --final        # detalle completo, una vez
+pregunta-al-censo eval --modelo ninguno                     # CI: corre las referencias, debe dar 100%
+pregunta-al-censo eval --modelo claude-sonnet-5-5 --repeticiones 3
 ```
 
 **Resultado.** Cada corrida escribe `evals/resultados/AAAAMMDD-HHMM_<modelo>.md`, con:

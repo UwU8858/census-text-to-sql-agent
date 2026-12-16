@@ -20,7 +20,7 @@ respuesta = texto + tabla + SQL + mapa (PNG/HTML) + "Fuente: INEGI…; CONAPO…
 
 ## 1. Carga de datos (`ingest/`)
 
-Es un pipeline reproducible: `geo-agente datos --entidad 15` hace todo, sin pasos a mano.
+Es un pipeline reproducible: `pregunta-al-censo datos --entidad 15` hace todo, sin pasos a mano.
 
 1. **Descarga.** Lee las URLs de `DATA.md`, que también están en un `fuentes.yaml` versionado con la URL, el tamaño esperado y el SHA-256.
    - Del Marco Geoestadístico extrae **solo** las capas necesarias con peticiones HTTP `Range`, sin bajar el ZIP de 227 MB.
@@ -157,9 +157,9 @@ Las consultas de mapa devuelven `cvegeo` y un valor. El código une ese resultad
 ## 6. Interfaz
 
 1. **CLI** (la primera):
-   - `geo-agente pregunta "¿…?"` imprime la respuesta, la tabla y el SQL, y guarda el mapa en `salidas/`;
-   - `geo-agente chat` abre el modo conversación;
-   - `geo-agente eval` corre la evaluación (ver `EVAL.md`).
+   - `pregunta-al-censo ask "¿…?"` imprime la respuesta, la tabla y el SQL, y guarda el mapa en `salidas/`;
+   - `pregunta-al-censo chat` abre el modo conversación;
+   - `pregunta-al-censo eval` corre la evaluación (ver `EVAL.md`).
 2. **Servidor MCP** (recomendado como segunda interfaz). Expone las mismas herramientas para Claude Desktop o Claude Code. Cuesta poco: las herramientas ya existen. Además lo distingue en el portafolio, porque cualquiera lo usa con su propio Claude **sin poner una API key en el proyecto**.
 3. **Página web sencilla** (opcional, al final). Streamlit con una **galería de respuestas pregrabadas** (pregunta, respuesta y mapa), que se puede publicar sin costo de API. Las preguntas en vivo solo funcionan en local con la llave de cada quien.
 
@@ -196,8 +196,8 @@ El SDK de Python ofrece un *Tool Runner* (`client.beta.messages.tool_runner` con
 ## 8. Estructura del repo
 
 ```
-agente-geoespacial/
-├── src/geo_agente/
+pregunta-al-censo/
+├── src/pregunta_al_censo/
 │   ├── datos/        # descarga (incluye ZIP remoto por rangos), limpieza, carga, pruebas de integridad
 │   ├── catalogo/     # catalogo.yaml + generador desde diccionarios del INEGI
 │   ├── herramientas/ # buscar_variable, buscar_lugar, consultar_sql (validador), hacer_mapa

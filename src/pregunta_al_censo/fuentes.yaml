@@ -1,0 +1,28 @@
+# Fuentes de datos. Tamaños verificados el 2026-12-16 con peticiones Range
+# (el servidor del INEGI responde 200 a cualquier HEAD; no sirve para verificar).
+# {EE} = clave de entidad (15 = Estado de México).
+maximo_descarga_mb: 200
+inegi:
+  iter:
+    url: https://www.inegi.org.mx/contenidos/programas/ccpv/2020/datosabiertos/iter/iter_{EE}_cpv2020_csv.zip
+    tamano_edomex: 1799151
+  ageb_manzana:
+    url: https://www.inegi.org.mx/contenidos/programas/ccpv/2020/datosabiertos/ageb_manzana/ageb_mza_urbana_{EE}_cpv2020_csv.zip
+    tamano_edomex: 25353813
+  marco_geoestadistico:
+    # ZIP de 226.7 MB (> 200 MB): solo se leen por rangos las capas necesarias.
+    url: https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/{EE}_{nombre}.zip
+    nombre_edomex: mexico
+    tamano_edomex: 226724467
+    capas: [ent, mun, a, ar]
+  denue:
+    edicion: "11/2026"
+    url: https://www.inegi.org.mx/contenidos/masiva/denue/denue_00_{sector}_csv.zip
+    sectores: ["11", "21", "22", "23", "31-33", "43", "46111", "46112-46311",
+               "46321-46531", "46591-46911", "48-49", "51", "52", "53", "54",
+               "55", "56", "61", "62", "71", "72_1", "72_2", "81_1", "81_2", "93"]
+conapo:
+  municipio:
+    url: https://conapo.segob.gob.mx/work/models/CONAPO/Datos_Abiertos/Municipio/IMM_2020.xlsx
+  ageb:
+    url: https://conapo.segob.gob.mx/work/models/CONAPO/Datos_Abiertos/Marginacion/IMU_2020.zip

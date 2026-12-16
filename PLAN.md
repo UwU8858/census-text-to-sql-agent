@@ -7,10 +7,10 @@ Cada fase termina con algo que funciona y con pruebas en verde.
 | Fase | Entregable | Termina cuando… | Horas |
 |---|---|---|---|
 | **0. Investigación y diseño** (esta) | `DATA.md`, `DESIGN.md`, `EVAL.md`, `PLAN.md`; prototipo desechable que validó URLs, esquema y las 10 consultas | Santiago aprueba las decisiones de abajo | hecha |
-| **1. Datos** | `geo-agente datos --entidad 15`:<br>- descarga (con extracción por rangos del ZIP del Marco Geoestadístico)<br>- limpieza y base `mx.duckdb`<br>- pruebas de integridad | La base se reconstruye desde cero con un comando y pasan las 5 pruebas de integridad | 10–14 |
+| **1. Datos** | `pregunta-al-censo datos --entidad 15`:<br>- descarga (con extracción por rangos del ZIP del Marco Geoestadístico)<br>- limpieza y base `mx.duckdb`<br>- pruebas de integridad | La base se reconstruye desde cero con un comando y pasan las 5 pruebas de integridad | 10–14 |
 | **2. Catálogo y herramientas** | `catalogo.yaml` (generado y curado, unas 50 métricas); `buscar_variable`, `buscar_lugar`, `describir_tabla`, `consultar_sql` sellado, `responder` | 100% de bloqueos en la batería de SQL malicioso; pruebas unitarias | 10–12 |
-| **3. Banco de evaluación** | Las 52 preguntas con referencias, doble cálculo, `calcular_respuestas.py`, calificador con pruebas; **commit que congela las reservadas** | `geo-agente eval --modelo ninguno` da 100% | 10–14 |
-| **4. Agente** | Ciclo con Claude (con caché, conteo de costo y límite de pasos), CLI `pregunta`/`chat`, primera corrida sobre el conjunto de ajuste | Corrida completa con informe de costo | 6–8 |
+| **3. Banco de evaluación** | Las 52 preguntas con referencias, doble cálculo, `calcular_respuestas.py`, calificador con pruebas; **commit que congela las reservadas** | `pregunta-al-censo eval --modelo ninguno` da 100% | 10–14 |
+| **4. Agente** | Ciclo con Claude (con caché, conteo de costo y límite de pasos), CLI `ask`/`chat`, primera corrida sobre el conjunto de ajuste | Corrida completa con informe de costo | 6–8 |
 | **5. Ajuste** | Iteraciones de prompt, catálogo y herramientas sobre las 20 de ajuste; luego la corrida final sobre las reservadas y las 10 nuevas | Exactitud reservada ≥ 80% o un informe honesto de por qué no | 6–10 |
 | **6. Mapas e interfaces** | PNG y HTML de mapas, servidor MCP y galería en Streamlit con respuestas pregrabadas | Funciona en Claude Desktop; la galería abre sin API key | 8–10 |
 | **7. Publicación** | README (en español con resumen en inglés), GIF de demo, tabla de resultados por modelo, licencia, CI con el modo sin modelo | Un clon limpio corre `uv sync && pytest` en verde | 4–6 |
@@ -108,7 +108,7 @@ Se revisaron el 16-dic-2026.
 ## Decisiones que necesita tomar Santiago
 
 1. **Nombre del proyecto.** No debe llevar «INEGI», porque los términos de libre uso piden no dar a entender un aval.
-   - a) `agente-geoespacial`: el actual; descriptivo pero genérico.
+   - a) `pregunta-al-censo`: el actual; descriptivo pero genérico.
    - b) `pregunta-al-censo`: claro y memorable; no existe en GitHub.
    - c) `geopregunta`: corto, aunque ya hay dos repos de juegos con nombre parecido.
 

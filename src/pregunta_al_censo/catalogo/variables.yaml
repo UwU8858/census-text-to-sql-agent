@@ -1,0 +1,3077 @@
+# Generado por `pregunta-al-censo catalogo` desde los diccionarios oficiales. No editar a mano.
+ALTITUD:
+  descripcion: Altura a la que se encuentra una localidad, respecto al nivel medio del mar, expresada en metros.
+  fuente: INEGI, Censo 2020
+  indicador: Altitud
+  niveles:
+  - municipio
+  - localidad
+  rango: Caracter
+ANALF:
+  descripcion: Porcentaje de población de 15 años o más analfabeta
+  fuente: CONAPO, Índice de marginación 2020
+  indicador: Porcentaje de población de 15 años o más analfabeta
+  niveles:
+  - municipio
+  rango: ''
+GM_2020:
+  descripcion: Grado de marginación, 2020
+  descripcion_ageb: Grado de marginación a nivel AGEB, 2020
+  fuente: CONAPO, Índice de marginación 2020
+  indicador: Grado de marginación, 2020
+  niveles:
+  - ageb
+  - municipio
+  rango: ''
+GRAPROES:
+  descripcion: Resultado de dividir el monto de grados escolares aprobados por las personas de 15 a 130 años de edad entre
+    las personas del mismo grupo de edad. Excluye a las personas que no especificaron los grados aprobados.
+  fuente: INEGI, Censo 2020
+  indicador: Grado promedio de escolaridad
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+GRAPROES_F:
+  descripcion: Resultado de dividir el monto de grados escolares aprobados por las mujeres de 15 a 130 años de edad entre
+    las mujeres del mismo grupo de edad. Excluye a las mujeres que no especificaron los grados aprobados.
+  fuente: INEGI, Censo 2020
+  indicador: Grado promedio de escolaridad de la población femenina
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+GRAPROES_M:
+  descripcion: Resultado de dividir el monto de grados escolares aprobados por los hombres de 15 a 130 años de edad entre
+    los hombres del mismo grupo de edad. Excluye a los hombres que no especificaron los grados aprobados.
+  fuente: INEGI, Censo 2020
+  indicador: Grado promedio de escolaridad de la población masculina
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+HOGJEF_F:
+  descripcion: Hogares en viviendas particulares habitadas donde la persona de referencia es mujer. Se considera un hogar
+    en cada vivienda particular. Incluye casa única en el terreno; casa que comparte terreno con otra(s); casa dúplex; departamento
+    en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea; local no construido para habitación; vivienda
+    móvil; refugio y no especificado de vivienda particular.
+  fuente: INEGI, Censo 2020
+  indicador: Hogares censales con persona de referencia mujer
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+HOGJEF_M:
+  descripcion: Hogares en viviendas particulares habitadas donde la persona de referencia es hombre. Se considera un hogar
+    en cada vivienda particular. Incluye casa única en el terreno; casa que comparte terreno con otra(s); casa dúplex; departamento
+    en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea; local no construido para habitación; vivienda
+    móvil; refugio y no especificado de vivienda particular.
+  fuente: INEGI, Censo 2020
+  indicador: Hogares censales con persona de referencia hombre
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+IMN_2020:
+  descripcion: Índice de marginación normalizado, 2020
+  descripcion_ageb: Índice de marginación normalizado a nivel AGEB, 2020
+  fuente: CONAPO, Índice de marginación 2020
+  indicador: Índice de marginación normalizado, 2020
+  niveles:
+  - ageb
+  - municipio
+  rango: ''
+IM_2020:
+  descripcion: Índice de marginación, 2020
+  descripcion_ageb: Índice de marginación a nivel AGEB, 2020
+  fuente: CONAPO, Índice de marginación 2020
+  indicador: Índice de marginación, 2020
+  niveles:
+  - ageb
+  - municipio
+  rango: ''
+LATITUD:
+  descripcion: Ubicación de la localidad expresada en grados, minutos, segundos y milésimas de segundo. Las primeras tres
+    posiciones corresponden a los grados y su símbolo; las siguientes tres posiciones indican los minutos y su símbolo y las
+    siguientes 8 posiciones corresponden a los segundos, sus milésimas separados por un punto y su símbolo, la última posición
+    indica que es la latitud situada al norte del ecuador (N).
+  fuente: INEGI, Censo 2020
+  indicador: Latitud
+  niveles:
+  - municipio
+  - localidad
+  rango: Caracter
+LONGITUD:
+  descripcion: Ubicación de la localidad expresada en grados, minutos, segundos y milésimas de segundo. Las primeras tres
+    o cuatro posiciones corresponden a los grados y su símbolo; las siguientes tres posiciones indican los minutos y su símbolo
+    y las siguientes 8 posiciones corresponden a los segundos, sus milésimas separados por un punto y su símbolo, la última
+    posición indica que es la longitud situada al Oeste del meridiano de Greenwich (W).
+  fuente: INEGI, Censo 2020
+  indicador: Longitud
+  niveles:
+  - municipio
+  - localidad
+  rango: Caracter
+OCUPVIVPAR:
+  descripcion: 'Personas que residen en viviendas particulares habitadas de cualquier clase: casa única en el terreno; casa
+    que comparte terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en
+    cuarto de azotea de un edificio; local no construido para habitación, vivienda móvil; refugio y no especificado de vivienda
+    particular. Incluye una estimación de personas en viviendas particulares sin información de ocupantes y menores omitidos.'
+  fuente: INEGI, Censo 2020
+  indicador: Ocupantes en viviendas particulares habitadas
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...99999999
+OVHAC:
+  descripcion: Porcentaje de ocupantes en viviendas particulares habitadas con hacinamiento
+  fuente: CONAPO, Índice de marginación 2020
+  indicador: Porcentaje de ocupantes en viviendas particulares habitadas con hacinamiento
+  niveles:
+  - ageb
+  rango: ''
+OVPT:
+  descripcion: Porcentaje de ocupantes en viviendas particulares habitadas con piso de tierra
+  descripcion_ageb: Porcentaje de ocupantes en viviendas particulares habitadas con piso de tierra
+  fuente: CONAPO, Índice de marginación 2020
+  indicador: Porcentaje de ocupantes en viviendas particulares habitadas con piso de tierra
+  niveles:
+  - ageb
+  - municipio
+  rango: ''
+OVSAE:
+  descripcion: Porcentaje de ocupantes en viviendas particulares habitadas sin agua entubada
+  descripcion_ageb: Porcentaje de ocupantes en viviendas particulares habitadas sin agua entubada
+  fuente: CONAPO, Índice de marginación 2020
+  indicador: Porcentaje de ocupantes en viviendas particulares habitadas sin agua entubada
+  niveles:
+  - ageb
+  - municipio
+  rango: ''
+OVSCEL:
+  descripcion: Porcentaje de ocupantes en viviendas particulares habitadas sin celular
+  fuente: CONAPO, Índice de marginación 2020
+  indicador: Porcentaje de ocupantes en viviendas particulares habitadas sin celular
+  niveles:
+  - ageb
+  rango: ''
+OVSDE:
+  descripcion: Porcentaje de ocupantes en viviendas particulares habitadas sin drenaje ni excusado
+  descripcion_ageb: Porcentaje de ocupantes en viviendas particulares habitadas sin drenaje ni excusado
+  fuente: CONAPO, Índice de marginación 2020
+  indicador: Porcentaje de ocupantes en viviendas particulares habitadas sin drenaje ni excusado
+  niveles:
+  - ageb
+  - municipio
+  rango: ''
+OVSEE:
+  descripcion: Porcentaje de ocupantes en viviendas particulares habitadas sin energía eléctrica
+  descripcion_ageb: Porcentaje de ocupantes en viviendas particulares habitadas sin energía eléctrica
+  fuente: CONAPO, Índice de marginación 2020
+  indicador: Porcentaje de ocupantes en viviendas particulares habitadas sin energía eléctrica
+  niveles:
+  - ageb
+  - municipio
+  rango: ''
+OVSINT:
+  descripcion: Porcentaje de ocupantes en viviendas particulares habitadas sin internet
+  fuente: CONAPO, Índice de marginación 2020
+  indicador: Porcentaje de ocupantes en viviendas particulares habitadas sin internet
+  niveles:
+  - ageb
+  rango: ''
+OVSREF:
+  descripcion: Porcentaje de ocupantes en viviendas particulares habitadas sin refrigerador
+  fuente: CONAPO, Índice de marginación 2020
+  indicador: Porcentaje de ocupantes en viviendas particulares habitadas sin refrigerador
+  niveles:
+  - ageb
+  rango: ''
+P12A14NOA:
+  descripcion: Personas de 12 a 14 años de edad que no van a la escuela.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 12 a 14 años que no asiste a la escuela
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P12A14NOAF:
+  descripcion: Mujeres de 12 a 14 años de edad que no van a la escuela.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 12 a 14 años que no asiste a la escuela
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P12A14NOAM:
+  descripcion: Hombres de 12 a 14 años de edad que no van a la escuela.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 12 a 14 años que no asiste a la escuela
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P12YM_CASA:
+  descripcion: Personas de 12 a 130 años de edad casadas sólo por el civil; casadas sólo religiosamente o; casadas por el
+    civil y religiosamente o en unión libre.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 12 años y más casada o unida
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P12YM_SEPA:
+  descripcion: Personas de 12 a 130 años de edad que están separadas, divorciadas o viudas.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 12 años y más que estuvo casada o unida
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P12YM_SOLT:
+  descripcion: Personas de 12 a 130 años de edad solteras.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 12 años y más soltera o nunca unida
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15A17A:
+  descripcion: Personas de 15 a 17 años de edad que van a la escuela.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 15 a 17 años que asiste a la escuela
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15A17A_F:
+  descripcion: Mujeres de 15 a 17 años de edad que van a la escuela.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 15 a 17 años que asiste a la escuela
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15A17A_M:
+  descripcion: Hombres de 15 a 17 años de edad que van a la escuela.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 15 a 17 años que asiste a la escuela
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15PRI_CO:
+  descripcion: Personas de 15 a 130 años de edad que tienen como máxima escolaridad 6 grados aprobados en primaria.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 15 años y más con primaria completa
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15PRI_COF:
+  descripcion: Mujeres de 15 a 130 años de edad que tienen como máxima escolaridad 6 grados aprobados en primaria.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 15 años y más con primaria completa
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15PRI_COM:
+  descripcion: Hombres de 15 a 130 años de edad que tienen como máxima escolaridad 6 grados aprobados en primaria.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 15 años y más con primaria completa
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15PRI_IN:
+  descripcion: Personas de 15 a 130 años de edad que tienen como máxima escolaridad hasta el quinto grado aprobado en primaria.
+    Incluye a las personas que no especificaron los grados aprobados en el nivel señalado.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 15 años y más con primaria incompleta
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15PRI_INF:
+  descripcion: Mujeres de 15 a 130 años de edad que tienen como máxima escolaridad hasta el quinto grado aprobado en primaria.
+    Incluye a las mujeres que no especificaron los grados aprobados en el nivel señalado.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 15 años y más con primaria incompleta
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15PRI_INM:
+  descripcion: Hombres de 15 a 130 años de edad que tienen como máxima escolaridad hasta el quinto grado aprobado en primaria.
+    Incluye a los hombres que no especificaron los grados aprobados en el nivel señalado.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 15 años y más con primaria incompleta
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15SEC_CO:
+  descripcion: Personas de 15 a 130 años de edad que tienen como máxima escolaridad 3 grados aprobados en secundaria.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 15 años y más con secundaria completa
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15SEC_COF:
+  descripcion: Mujeres de 15 a 130 años de edad que tienen como máxima escolaridad 3 grados aprobados en secundaria.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 15 años y más con secundaria completa
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15SEC_COM:
+  descripcion: Hombres de 15 a 130 años de edad que tienen como máxima escolaridad 3 grados aprobados en secundaria.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 15 años y más con secundaria completa
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15SEC_IN:
+  descripcion: Personas de 15 a 130 años de edad que tienen como máxima escolaridad hasta segundo grado aprobado de secundaria.
+    Incluye a las personas que no especificaron los grados aprobados en el nivel señalado.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 15 años y más con secundaria incompleta
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15SEC_INF:
+  descripcion: Mujeres de 15 a 130 años de edad que tienen como máxima escolaridad hasta segundo grado aprobado de secundaria.
+    Incluye a las mujeres que no especificaron los grados aprobados en el nivel señalado.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 15 años y más con secundaria incompleta
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15SEC_INM:
+  descripcion: Hombres de 15 a 130 años de edad que tienen como máxima escolaridad hasta segundo grado aprobado de secundaria.
+    Incluye a los hombres que no especificaron los grados aprobados en el nivel señalado.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 15 años y más con secundaria incompleta
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15YM_AN:
+  descripcion: Personas de 15 a 130 años de edad que no saben leer y escribir un recado.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 15 años y más analfabeta
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15YM_AN_F:
+  descripcion: Mujeres de 15 a 130 años de edad que no saben leer y escribir un recado.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 15 años y más analfabeta
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15YM_AN_M:
+  descripcion: Hombres de 15 a 130 años de edad que no saben leer y escribir un recado.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 15 años y más analfabeta
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15YM_SE:
+  descripcion: Personas de 15 a 130 años de edad que no aprobaron ningún grado escolar o que sólo tienen nivel preescolar.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 15 años y más sin escolaridad
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15YM_SE_F:
+  descripcion: Mujeres de 15 a 130 años de edad que no aprobaron ningún grado escolar o que sólo tienen nivel preescolar.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 15 años y más sin escolaridad
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P15YM_SE_M:
+  descripcion: Hombres de 15 a 130 años de edad que no aprobaron ningún grado escolar o que sólo tienen nivel preescolar.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 15 años y más sin escolaridad
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P18A24A:
+  descripcion: Personas de 18 a 24 años de edad que van a la escuela.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 18 a 24 años que asiste a la escuela
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P18A24A_F:
+  descripcion: Mujeres de 18 a 24 años de edad que van a la escuela.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 18 a 24 años que asiste a la escuela
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P18A24A_M:
+  descripcion: Hombres de 18 a 24 años de edad que van a la escuela.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 18 a 24 años que asiste a la escuela
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P18YM_PB:
+  descripcion: Personas de 18 a 130 años de edad que tienen como máxima escolaridad algún grado aprobado en preparatoria o
+    bachillerato; normal básica; estudios técnicos o comerciales con secundaria terminada; estudios técnicos o comerciales
+    con preparatoria terminada; normal de licenciatura; licenciatura o profesional; especialidad; maestría o doctorado. Incluye
+    a las personas que no especificaron los grados aprobados en los niveles señalados.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 18 años y más con educación posbásica
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P18YM_PB_F:
+  descripcion: 'Mujeres de 18 a 130 años de edad que tienen como máxima escolaridad algún grado aprobado: preparatoria o bachillerato;
+    normal básica; estudios técnicos o comerciales con secundaria terminada; estudios técnicos o comerciales con preparatoria
+    terminada; normal de licenciatura; licenciatura o profesional; especialidad; maestría o doctorado. Incluye a las personas
+    que no especificaron los grados aprobados en los niveles señalados.'
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 18 años y más con educación posbásica
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P18YM_PB_M:
+  descripcion: Hombres de 18 a 130 años de edad que tienen como máxima escolaridad algún grado aprobado en preparatoria o
+    bachillerato; normal básica; estudios técnicos o comerciales con secundaria terminada; estudios técnicos o comerciales
+    con preparatoria terminada; normal de licenciatura; licenciatura o profesional; especialidad; maestría o doctorado. Incluye
+    a las personas que no especificaron los grados aprobados en los niveles señalados.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 18 años y más con educación posbásica
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P3A5_NOA:
+  descripcion: Personas de 3 a 5 años de edad que no van a la escuela.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 3 a 5 años que no asiste a la escuela
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P3A5_NOA_F:
+  descripcion: Mujeres de 3 a 5 años de edad que no van a la escuela.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 3 a 5 años que no asiste a la escuela
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P3A5_NOA_M:
+  descripcion: Hombres de 3 a 5 años de edad que no van a la escuela.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 3 a 5 años que no asiste a la escuela
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P3HLINHE:
+  descripcion: Personas de 3 a 130 años de edad que hablan alguna lengua indígena y además no hablan español.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 3 años y más que habla alguna lengua indígena y no habla español
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P3HLINHE_F:
+  descripcion: Mujeres de 3 a 130 años de edad que hablan alguna lengua indígena y además no hablan español.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 3 años y más que habla alguna lengua indígena y no habla español
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P3HLINHE_M:
+  descripcion: Hombres de 3 a 130 años de edad que hablan alguna lengua indígena y además no hablan español.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 3 años y más que habla alguna lengua indígena y no habla español
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P3HLI_HE:
+  descripcion: Personas de 3 a 130 años de edad que hablan alguna lengua indígena y además hablan español.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 3 años y más que habla alguna lengua indígena y habla español
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P3HLI_HE_F:
+  descripcion: Mujeres de 3 a 130 años de edad que hablan alguna lengua indígena y además hablan español.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 3 años y más que habla alguna lengua indígena y habla español
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P3HLI_HE_M:
+  descripcion: Hombres de 3 a 130 años de edad que hablan alguna lengua indígena y además hablan español.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 3 años y más que habla alguna lengua indígena y habla español
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P3YM_HLI:
+  descripcion: Personas de 3 a 130 años de edad que hablan alguna lengua indígena.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 3 años y más que habla alguna lengua indígena
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P3YM_HLI_F:
+  descripcion: Mujeres de 3 a 130 años de edad que hablan alguna lengua indígena.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 3 años y más que habla alguna lengua indígena
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P3YM_HLI_M:
+  descripcion: Hombres de 3 a 130 años de edad que hablan alguna lengua indígena.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 3 años y más que habla alguna lengua indígena
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P5_HLI:
+  descripcion: Personas de 5 a 130 años de edad que hablan alguna lengua indígena.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 5 años y más que habla alguna lengua indígena
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P5_HLI_HE:
+  descripcion: Personas de 5 a 130 años de edad que hablan alguna lengua indígena y además hablan español.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 5 años y más que habla alguna lengua indígena y habla español
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P5_HLI_NHE:
+  descripcion: Personas de 5 a 130 años de edad que hablan alguna lengua indígena y además no hablan español.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 5 años y más que habla alguna lengua indígena y no habla español
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P6A11_NOA:
+  descripcion: Personas de 6 a 11 años de edad que no van a la escuela.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 6 a 11 años que no asiste a la escuela
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P6A11_NOAF:
+  descripcion: Mujeres de 6 a 11 años de edad que no van a la escuela.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 6 a 11 años que no asiste a la escuela
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P6A11_NOAM:
+  descripcion: Hombres de 6 a 11 años de edad que no van a la escuela.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 6 a 11 años que no asiste a la escuela
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P6A14NAE:
+  descripcion: Porcentaje de población de 6 a 14 años que no asiste a la escuela
+  fuente: CONAPO, Índice de marginación 2020
+  indicador: Porcentaje de población de 6 a 14 años que no asiste a la escuela
+  niveles:
+  - ageb
+  rango: ''
+P8A14AN:
+  descripcion: Personas de 8 a 14 años de edad que no saben leer y escribir un recado.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 8 a 14 años que no sabe leer y escribir
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P8A14AN_F:
+  descripcion: Mujeres de 8 a 14 años de edad que no saben leer y escribir un recado.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 8 a 14 años que no sabe leer y escribir
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P8A14AN_M:
+  descripcion: Hombres de 8 a 14 años de edad que no saben leer y escribir un recado.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 8 a 14 años que no sabe leer y escribir
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PAFIL_IPRIV:
+  descripcion: Total de personas que están afiliadas a servicios médicos en instituciones de salud privadas.
+  fuente: INEGI, Censo 2020
+  indicador: Población afiliada a servicios de salud en una institución privada
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PAFIL_OTRAI:
+  descripcion: Total de personas que están afiliadas a servicios médicos en cualquier otra institución de salud pública o
+    privada.
+  fuente: INEGI, Censo 2020
+  indicador: Población afiliada a servicios de salud en otra institución
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PAFIL_PDOM:
+  descripcion: Total de personas que están afiliadas a servicios médicos en Petróleos Mexicanos (PEMEX), la Secretaría de
+    la Defensa Nacional (SEDENA) o la Secretaría de Marina Armada de México (SEMAR).
+  fuente: INEGI, Censo 2020
+  indicador: Población afiliada a servicios de salud en PEMEX, Defensa o Marina
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PCATOLICA:
+  descripcion: Personas que tienen como creencia o preferencia espiritual la religión católica
+  fuente: INEGI, Censo 2020
+  indicador: Población con religión católica
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PCDISC_AUD:
+  descripcion: Personas que tienen mucha dificultad o no pueden oír, aun usando aparato auditivo.
+  fuente: INEGI, Censo 2020
+  indicador: Población con discapacidad para oír, aun usando aparato auditivo
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PCDISC_LENG:
+  descripcion: Personas que tienen mucha dificultad o no pueden hablar o comunicarse.
+  fuente: INEGI, Censo 2020
+  indicador: Población con discapacidad para hablar o comunicarse
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PCDISC_MEN:
+  descripcion: Personas que tienen mucha dificultad o no pueden recordar o concentrarse.
+  fuente: INEGI, Censo 2020
+  indicador: Población con discapacidad para recordar o concentrarse
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PCDISC_MOT:
+  descripcion: Personas que tiene mucha dificultad o no pueden caminar, subir o bajar.
+  fuente: INEGI, Censo 2020
+  indicador: Población con discapacidad para caminar, subir o bajar
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PCDISC_MOT2:
+  descripcion: Personas que tienen mucha dificultad o no pueden bañarse, vestirse o comer.
+  fuente: INEGI, Censo 2020
+  indicador: Población con discapacidad para vestirse, bañarse o comer
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PCDISC_VIS:
+  descripcion: Personas que tienen mucha dificultad o no pueden ver, aun cuando usen lentes.
+  fuente: INEGI, Censo 2020
+  indicador: Población con discapacidad para ver, aun usando lentes
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PCLIM_CSB:
+  descripcion: Personas que tienen poca dificultad para caminar, subir o bajar.
+  fuente: INEGI, Censo 2020
+  indicador: Población con limitación para caminar, subir o bajar
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PCLIM_HACO:
+  descripcion: Personas que tienen poca dificultad para hablar o comunicarse.
+  fuente: INEGI, Censo 2020
+  indicador: Población con limitación para hablar o comunicarse
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PCLIM_MOT2:
+  descripcion: Personas que tienen poca dificultad para bañarse, vestirse o comer.
+  fuente: INEGI, Censo 2020
+  indicador: Población con limitación para vestirse, bañarse o comer
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PCLIM_OAUD:
+  descripcion: Personas que tienen poca dificultad para oír, aun usando aparato auditivo.
+  fuente: INEGI, Censo 2020
+  indicador: Población con limitación para oír, aun usando aparato auditivo
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PCLIM_PMEN:
+  descripcion: Personas con algún problema o condición mental, como las relacionadas con el trastorno de la conciencia, retraso
+    mental y las alteraciones de la conducta del individuo con otras personas en su entorno social. Incluye a la población
+    que declaró realizar actividades cotidianas con mucha dificultad o no poder hacerlas o las hace con poca dificultad.
+  fuente: INEGI, Censo 2020
+  indicador: Población con algún problema o condición mental
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PCLIM_RE_CO:
+  descripcion: Personas que tienen poca dificultad para recordar o concentrarse.
+  fuente: INEGI, Censo 2020
+  indicador: Población con limitación para recordar o concentrarse
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PCLIM_VIS:
+  descripcion: Personas que tienen poca dificultad para ver, aun usando lentes.
+  fuente: INEGI, Censo 2020
+  indicador: Población con limitación para ver, aun usando lentes
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PCON_DISC:
+  descripcion: 'Personas que realizan con mucha dificultad o no pueden hacer al menos una de las siguientes actividades: ver,
+    aun usando lentes; oír, aun usando aparato auditivo; caminar, subir o bajar; recordar o concentrarse; bañarse, vestirse
+    o comer; hablar o comunicarse.'
+  fuente: INEGI, Censo 2020
+  indicador: Población con discapacidad
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PCON_LIMI:
+  descripcion: 'Personas que realizan con poca dificultad al menos una de las siguientes actividades: ver, aun usando lentes;
+    oír, aun usando aparato auditivo; caminar, subir o bajar; recordar o concentrarse; bañarse, vestirse o comer; hablar o
+    comunicarse.'
+  fuente: INEGI, Censo 2020
+  indicador: Población con limitación
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PDER_IMSS:
+  descripcion: Total de personas que están afiliadas a servicios médicos en el Instituto Mexicano del Seguro Social (IMSS).
+  fuente: INEGI, Censo 2020
+  indicador: Población afiliada a servicios de salud en el IMSS
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PDER_IMSSB:
+  descripcion: Total de personas que están afiliadas a servicios médicos en el Instituto Mexicano del Seguro Social (IMSS)
+    BIENESTAR
+  fuente: INEGI, Censo 2020
+  indicador: Población afiliada a servicios de salud en el IMSS BIENESTAR
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PDER_ISTE:
+  descripcion: Total de personas que están afiliadas a servicios médicos en el Instituto de Seguridad y Servicios Sociales
+    de los Trabajadores del Estado.
+  fuente: INEGI, Censo 2020
+  indicador: Población afiliada a servicios de salud en el ISSSTE
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PDER_ISTEE:
+  descripcion: Total de personas que están afiliadas a servicios médicos en los institutos de seguridad social de los estados
+    (ISSSTE, ISSSEMyM, ISSSTEZAC, ISSSPEA o ISSSTESON).
+  fuente: INEGI, Censo 2020
+  indicador: Población afiliada a servicios de salud en el ISSSTE estatal
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PDER_SEGP:
+  descripcion: Total de personas que están afiliadas a servicios médicos en la Secretaría de Salud, mediante en el Instituto
+    de Salud para el Bienestar.
+  fuente: INEGI, Censo 2020
+  indicador: Población afiliada a servicios de salud en el Instituto de Salud para el Bienestar
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PDER_SS:
+  descripcion: 'Total de personas que están afiliadas a servicios médicos en alguna institución de salud pública o privada
+    como: el Instituto Mexicano del Seguro Social (IMSS), el Instituto de Seguridad y Servicios Sociales de los Trabajadores
+    del Estado (ISSSTE e ISSSTE estatal), Petróleos Mexicanos (PEMEX), la Secretaría de la Defensa Nacional (SEDENA), la Secretaría
+    de Marina Armada de México (SEMAR), el Instituto de Salud para el Bienestar (INSABI) o en otra.'
+  fuente: INEGI, Censo 2020
+  indicador: Población afiliada a servicios de salud
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PDESOCUP:
+  descripcion: Personas de 12 a 130 años de edad que no tenían trabajo, pero buscaron trabajo en la semana de referencia.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 12 años y más desocupada
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PDESOCUP_F:
+  descripcion: Mujeres de 12 a 130 años de edad que no tenían trabajo, pero buscaron trabajo en la semana de referencia.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 12 años y más desocupada
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PDESOCUP_M:
+  descripcion: Hombres de 12 a 130 años de edad que no tenían trabajo, pero buscaron trabajo en la semana de referencia.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 12 años y más desocupada
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PEA:
+  descripcion: Personas de 12 a 130 años de edad que trabajaron, tenían trabajo pero no trabajaron o buscaron trabajo en la
+    semana de referencia.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 12 años y más económicamente activa
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0..999999999
+PEA_F:
+  descripcion: Mujeres de 12 a 130 años de edad que trabajaron, tenían trabajo pero no trabajaron o buscaron trabajo en la
+    semana de referencia.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 12 años y más económicamente activa
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PEA_M:
+  descripcion: Hombres de 12 a 130 años de edad que trabajaron, tenían trabajo pero no trabajaron o buscaron trabajo en la
+    semana de referencia.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 12 años y más económicamente activa
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PE_INAC:
+  descripcion: Personas de 12 a 130 años de edad pensionadas o jubiladas; estudiantes; dedicadas a los quehaceres del hogar;
+    están incapacitadas permanentemente para trabajar; o no trabajan.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 12 años y más no económicamente activa
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PE_INAC_F:
+  descripcion: Mujeres de 12 a 130 años de edad pensionadas o jubiladas; estudiantes; dedicadas a los quehaceres del hogar;
+    están incapacitadas permanentemente para trabajar; o no trabajan.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 12 años y más no económicamente activa
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PE_INAC_M:
+  descripcion: Hombres de 12 a 130 años de edad pensionados o jubilados; estudiantes; dedicados a los quehaceres del hogar;
+    están incapacitados permanentemente para trabajar; o no trabajan.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 12 años y más no económicamente activa
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PHOGJEF_F:
+  descripcion: Personas en hogares censales donde la persona de referencia es mujer. Se considera un hogar en cada vivienda
+    particular. Incluye casa única en el terreno; casa que comparte terreno con otra(s); casa dúplex; departamento en edificio;
+    vivienda en vecindad o cuartería; vivienda en cuarto de azotea; local no construido para habitación; vivienda móvil; refugio
+    y no especificado de vivienda particular.
+  fuente: INEGI, Censo 2020
+  indicador: Población en hogares censales con persona de referencia mujer
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PHOGJEF_M:
+  descripcion: Personas en hogares censales donde la persona de referencia es hombre. Se considera un hogar en cada vivienda
+    particular. Incluye casa única en el terreno; casa que comparte terreno con otra(s); casa dúplex; departamento en edificio;
+    vivienda en vecindad o cuartería; vivienda en cuarto de azotea; local no construido para habitación; vivienda móvil; refugio
+    y no especificado de vivienda particular.
+  fuente: INEGI, Censo 2020
+  indicador: Población en hogares censales con persona de referencia hombre
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PHOG_IND:
+  descripcion: Total de personas que forman hogares censales donde la persona de referencia del hogar o su cónyuge o alguno
+    de los ascendientes de estos, declararon hablar lengua indígena.
+  fuente: INEGI, Censo 2020
+  indicador: Población en hogares censales indígenas
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PL_5000:
+  descripcion: Porcentaje de población que vive en localidades menores a 5 000 habitantes
+  fuente: CONAPO, Índice de marginación 2020
+  indicador: Porcentaje de población que vive en localidades menores a 5 000 habitantes
+  niveles:
+  - municipio
+  rango: ''
+PNACENT:
+  descripcion: Personas nacidas en la misma entidad federativa.
+  fuente: INEGI, Censo 2020
+  indicador: Población nacida en la entidad
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+PNACENT_F:
+  descripcion: Mujeres nacidas en la misma entidad federativa.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina nacida en la entidad
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+PNACENT_M:
+  descripcion: Hombres nacidos en la misma entidad federativa.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina nacida en la entidad
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+PNACOE:
+  descripcion: Personas nacidas en otra entidad federativa.
+  fuente: INEGI, Censo 2020
+  indicador: Población nacida en otra entidad
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+PNACOE_F:
+  descripcion: Mujeres nacidas en otra entidad federativa.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina nacida en otra entidad
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+PNACOE_M:
+  descripcion: Hombres nacidos en otra entidad federativa.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina nacida en otra entidad
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+PO2SM:
+  descripcion: Porcentaje de población ocupada con ingresos de hasta 2 salarios mínimos
+  fuente: CONAPO, Índice de marginación 2020
+  indicador: Porcentaje de población ocupada con ingresos de hasta 2 salarios mínimos
+  niveles:
+  - municipio
+  rango: ''
+POB0_14:
+  descripcion: Personas de 0 a 14 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 0 a 14 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+POB15_64:
+  descripcion: Personas de 15 a 64 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 15 a 64 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+POB65_MAS:
+  descripcion: Personas de 65 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 65 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+POBFEM:
+  descripcion: Total de mujeres que residen habitualmente en el país, la entidad federativa, el municipio o la demarcación
+    territorial y la localidad. Incluye la estimación del número de mujeres en viviendas particulares sin información de ocupantes.
+    Incluye a la población que no especificó su edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+POBHOG:
+  descripcion: Personas en hogares censales. Se considera un hogar en cada vivienda particular. Incluye casa única en el terreno;
+    casa que comparte terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda
+    en cuarto de azotea; local no construido para habitación; vivienda móvil; refugio y no especificado de vivienda particular.
+  fuente: INEGI, Censo 2020
+  indicador: Población en hogares censales
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...99999999
+POBMAS:
+  descripcion: Total de hombres que residen habitualmente en el país, la entidad federativa, el municipio o la demarcación
+    territorial y la localidad. Incluye la estimación del número de hombres en viviendas particulares sin información de ocupantes.
+    Incluye a la población que no especificó su edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+POBTOT:
+  descripcion: Total de personas que residen habitualmente en el país, la entidad federativa, el municipio o la demarcación
+    territorial y la localidad. Incluye la estimación del número de personas en viviendas particulares sin información de
+    ocupantes. Incluye a la población que no especificó su edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población total
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+POB_AFRO:
+  descripcion: Personas que se consideran afromexicanos o afrodescendientes.
+  fuente: INEGI, Censo 2020
+  indicador: Población que se considera afromexicana o afrodescendiente
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+POB_AFRO_F:
+  descripcion: Mujeres que se consideran afromexicanas o afrodescendientes.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina que se considera afromexicana o afrodescendiente
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+POB_AFRO_M:
+  descripcion: Hombres que se consideran afromexicanos o afrodescendientes.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina que se considera afromexicana o afrodescendiente
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+POCUPADA:
+  descripcion: Personas de 12 a 130 años de edad que trabajaron o que no trabajaron, pero sí tenían trabajo en la semana de
+    referencia.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 12 años y más ocupada
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+POCUPADA_F:
+  descripcion: Mujeres de 12 a 130 años de edad que trabajaron o que no trabajaron, pero sí tenían trabajo en la semana de
+    referencia.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 12 años y más ocupada
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+POCUPADA_M:
+  descripcion: Hombres de 12 a 130 años de edad que trabajaron o que no trabajaron, pero sí tenían trabajo en la semana de
+    referencia.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 12 años y más ocupada
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+POTRAS_REL:
+  descripcion: Personas con otras creencias o preferencias espirituales diferentes a las anteriores.
+  fuente: INEGI, Censo 2020
+  indicador: Población con otras religiones diferentes a las anteriores
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PRES2015:
+  descripcion: Personas de 5 a 130 años de edad que entre 2015 y 2020 residían en la misma entidad federativa.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 5 años y más residente en la entidad en marzo de 2015
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+PRES2015_F:
+  descripcion: Mujeres de 5 a 130 años de edad que entre 2015 y 2020 residían en la misma entidad federativa.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 5 años y más residente en la entidad en marzo de 2015
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+PRES2015_M:
+  descripcion: Hombres de 5 a 130 años de edad que entre 2015 y 2020 residían en la misma entidad federativa.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 5 años y más residente en la entidad en marzo de 2015
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+PRESOE15:
+  descripcion: Personas de 5 a 130 años de edad que en el 2015 residían en otra entidad federativa.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 5 años y más residente en otra entidad en marzo de 2015
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+PRESOE15_F:
+  descripcion: Mujeres de 5 a 130 años de edad que en 2015 residían en otra entidad federativa.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 5 años y más residente en otra entidad en marzo de 2015
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+PRESOE15_M:
+  descripcion: Hombres de 5 a 130 años de edad que en 2015 residían en otra entidad federativa.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 5 años y más residente en otra entidad en marzo de 2015
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+PROM_HNV:
+  descripcion: Resultado de dividir el total de hijas e hijos nacidos vivos de las mujeres de 12 a 130 años de edad, entre
+    el total de mujeres del mismo grupo de edad. Excluye a las mujeres que no especificaron el número de hijas e hijos nacidos
+    vivos y a las que sí han tenido, pero no especificaron el total de ellos.
+  fuente: INEGI, Censo 2020
+  indicador: Promedio de hijas e hijos nacidos vivos
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PROM_OCUP:
+  descripcion: Resultado de dividir el número de personas que residen en viviendas particulares habitadas, entre el número
+    de esas viviendas.
+  fuente: INEGI, Censo 2020
+  indicador: Promedio de ocupantes en viviendas particulares habitadas
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PRO_CRIEVA:
+  descripcion: 'Incluye a las denominaciones religiosas del grupo protestante/cristiano evangélico: protestante, pentecostal,
+    iglesia del Dios vivo, columna y apoyo de la verdad, la luz del mundo, cristiana, evangélica, iglesia de Jesucristo de
+    los santos de los últimos días (mormón) entre otras.'
+  fuente: INEGI, Censo 2020
+  indicador: Población con grupo religioso protestante/cristiano evangélico
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PRO_OCUP_C:
+  descripcion: 'Resultado de dividir el número de personas que residen en viviendas particulares habitadas entre el número
+    de cuartos de esas viviendas. Comprende las viviendas particulares para las que se captaron las características de la
+    vivienda, clasificadas como: casa única en el terreno; casa que comparte terreno con otra(s); casa dúplex; departamento
+    en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea de un edificio y no especificado de vivienda
+    particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Promedio de ocupantes por cuarto en viviendas particulares habitadas
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PSDSS:
+  descripcion: Porcentaje de población sin derechohabiencia a los servicios de salud
+  fuente: CONAPO, Índice de marginación 2020
+  indicador: Porcentaje de población sin derechohabiencia a los servicios de salud
+  niveles:
+  - ageb
+  rango: ''
+PSINDER:
+  descripcion: Total de personas que no están afiliadas a servicios médicos en ninguna institución pública o privada
+  fuente: INEGI, Censo 2020
+  indicador: Población sin afiliación a servicios de salud
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PSIND_LIM:
+  descripcion: 'Personas que no tienen dificultad para realizar alguna actividad cotidiana como: ver, aun usando lentes; oír
+    aun usando aparato auditivo; caminar, subir o bajar; recordar o concentrarse; bañarse, vestirse o comer; hablar o comunicarse,
+    ni tampoco tiene algún problema o condición mental.'
+  fuente: INEGI, Censo 2020
+  indicador: Población sin discapacidad, limitación, problema o condición mental
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+PSIN_RELIG:
+  descripcion: Personas que declararon no tener religión o no estar adscritas en alguna.
+  fuente: INEGI, Censo 2020
+  indicador: Población sin religión o sin adscripción religiosa
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_0A2:
+  descripcion: Personas de 0 a 2 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 0 a 2 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+P_0A2_F:
+  descripcion: Mujeres de 0 a 2 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 0 a 2 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0.,.999999999
+P_0A2_M:
+  descripcion: Hombres de 0 a 2 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 0 a 2 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_0A4:
+  descripcion: Personas de 0 a 4 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 0 a 4 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_0A4_F:
+  descripcion: Mujeres de 0 a 4 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 0 a 4 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_0A4_M:
+  descripcion: Hombres de 0 a 4 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 0 a 4 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_10A14:
+  descripcion: Personas de 10 a 14 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 10 a 14 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_10A14_F:
+  descripcion: Mujeres de 10 a 14 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 10 a 14 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_10A14_M:
+  descripcion: Hombres de 10 a 14 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 10 a 14 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_12A14:
+  descripcion: Personas de 12 a 14 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 12 a 14 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_12A14_F:
+  descripcion: Mujeres de 12 a 14 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 12 a 14 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_12A14_M:
+  descripcion: Hombres de 12 a 14 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 12 a 14 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_12YMAS:
+  descripcion: Personas de 12 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 12 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_12YMAS_F:
+  descripcion: Mujeres de 12 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 12 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_12YMAS_M:
+  descripcion: Hombres de 12 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 12 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_15A17:
+  descripcion: Personas de 15 a 17 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 15 a 17 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_15A17_F:
+  descripcion: Mujeres de 15 a 17 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 15 a 17 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_15A17_M:
+  descripcion: Hombres de 15 a 17 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 15 a 17 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_15A19:
+  descripcion: Personas de 15 a 19 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 15 a 19 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_15A19_F:
+  descripcion: Mujeres de 15 a 19 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 15 a 19 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_15A19_M:
+  descripcion: Hombres de 15 a 19 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 15 a 19 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_15A49_F:
+  descripcion: Mujeres de 15 a 49 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 15 a 49 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_15YMAS:
+  descripcion: Personas de 15 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 15 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_15YMAS_F:
+  descripcion: Mujeres de 15 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 15 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_15YMAS_M:
+  descripcion: Hombres de 15 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 15 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_18A24:
+  descripcion: Personas de 18 a 24 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 18 a 24 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_18A24_F:
+  descripcion: Mujeres de 18 a 24 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 18 a 24 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_18A24_M:
+  descripcion: Hombres de 18 a 24 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 18 a 24 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_18YMAS:
+  descripcion: Personas de 18 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 18 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_18YMAS_F:
+  descripcion: Mujeres de 18 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 18 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_18YMAS_M:
+  descripcion: Hombres de 18 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 18 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_20A24:
+  descripcion: Personas de 20 a 24 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 20 a 24 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_20A24_F:
+  descripcion: Mujeres de 20 a 24 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 20 a 24 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_20A24_M:
+  descripcion: Hombres de 20 a 24 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 20 a 24 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_25A29:
+  descripcion: Personas de 25 a 29 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 25 a 29 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_25A29_F:
+  descripcion: Mujeres de 25 a 29 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 25 a 29 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_25A29_M:
+  descripcion: Hombres de 25 a 29 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 25 a 29 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_30A34:
+  descripcion: Personas de 30 a 34 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 30 a 34 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_30A34_F:
+  descripcion: Mujeres de 30 a 34 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 30 a 34 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_30A34_M:
+  descripcion: Hombres de 30 a 34 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 30 a 34 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_35A39:
+  descripcion: Personas de 35 a 39 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 35 a 39 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_35A39_F:
+  descripcion: Mujeres de 35 a 39 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 35 a 39 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_35A39_M:
+  descripcion: Hombres de 35 a 39 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 35 a 39 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_3A5:
+  descripcion: Personas de 3 a 5 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 3 a 5 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_3A5_F:
+  descripcion: Mujeres de 3 a 5 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 3 a 5 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_3A5_M:
+  descripcion: Hombres de 3 a 5 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 3 a 5 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_3YMAS:
+  descripcion: Personas de 3 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 3 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_3YMAS_F:
+  descripcion: Mujeres de 3 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 3 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_3YMAS_M:
+  descripcion: Hombres de 3 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 3 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_40A44:
+  descripcion: Personas de 40 a 44 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 40 a 44 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_40A44_F:
+  descripcion: Mujeres de 40 a 44 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 40 a 44 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_40A44_M:
+  descripcion: Hombres de 40 a 44 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 40 a 44 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_45A49:
+  descripcion: Personas de 45 a 49 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 45 a 49 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_45A49_F:
+  descripcion: Mujeres de 45 a 49 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 45 a 49 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_45A49_M:
+  descripcion: Hombres de 45 a 49 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 45 a 49 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_50A54:
+  descripcion: Personas de 50 a 54 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 50 a 54 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_50A54_F:
+  descripcion: Mujeres de 50 a 54 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 50 a 54 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_50A54_M:
+  descripcion: Hombres de 50 a 54 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 50 a 54 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_55A59:
+  descripcion: Personas de 55 a 59 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 55 a 59 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_55A59_F:
+  descripcion: Mujeres de 55 a 59 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 55 a 59 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_55A59_M:
+  descripcion: Hombres de 55 a 59 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 55 a 59 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_5A9:
+  descripcion: Personas de 5 a 9 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 5 a 9 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_5A9_F:
+  descripcion: Mujeres de 5 a 9 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 5 a 9 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_5A9_M:
+  descripcion: Hombres de 5 a 9 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 5 a 9 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_5YMAS:
+  descripcion: Personas de 5 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 5 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_5YMAS_F:
+  descripcion: Mujeres de 5 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 5 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_5YMAS_M:
+  descripcion: Hombres de 5 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 5 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_60A64:
+  descripcion: Personas de 60 a 64 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 60 a 64 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_60A64_F:
+  descripcion: Mujeres de 60 a 64 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 60 a 64 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_60A64_M:
+  descripcion: Hombres de 60 a 64 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 60 a 64 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_60YMAS:
+  descripcion: Personas de 60 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 60 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_60YMAS_F:
+  descripcion: Mujeres de 60 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 60 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_60YMAS_M:
+  descripcion: Hombres de 60 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 60 años y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_65A69:
+  descripcion: Personas de 65 a 69 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 65 a 69 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_65A69_F:
+  descripcion: Mujeres de 65 a 69 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 65 a 69 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_65A69_M:
+  descripcion: Hombres de 65 a 69 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 65 a 69 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_6A11:
+  descripcion: Personas de 6 a 11 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 6 a 11 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_6A11_F:
+  descripcion: Mujeres de 6 a 11 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 6 a 11 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_6A11_M:
+  descripcion: Hombres de 6 a 11 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 6 a 11 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_70A74:
+  descripcion: Personas de 70 a 74 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 70 a 74 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_70A74_F:
+  descripcion: Mujeres de 70 a 74 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 70 a 74 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_70A74_M:
+  descripcion: Hombres de 70 a 74 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 70 a 74 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_75A79:
+  descripcion: Personas de 75 a 79 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 75 a 79 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_75A79_F:
+  descripcion: Mujeres de 75 a 79 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 75 a 79 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_75A79_M:
+  descripcion: Hombres de 75 a 79 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 75 a 79 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_80A84:
+  descripcion: Personas de 80 a 84 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 80 a 84 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_80A84_F:
+  descripcion: Mujeres de 80 a 84 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 80 a 84 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_80A84_M:
+  descripcion: Hombres de 80 a 84 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 80 a 84 años
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_85YMAS:
+  descripcion: Personas de 85 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 85 años y más
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_85YMAS_F:
+  descripcion: Mujeres de 85 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 85 años y más
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_85YMAS_M:
+  descripcion: Hombres de 85 a 130 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 85 años y más
+  niveles:
+  - municipio
+  - localidad
+  rango: 0...999999999
+P_8A14:
+  descripcion: Personas de 8 a 14 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población de 8 a 14 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_8A14_F:
+  descripcion: Mujeres de 8 a 14 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población femenina de 8 a 14 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+P_8A14_M:
+  descripcion: Hombres de 8 a 14 años de edad.
+  fuente: INEGI, Censo 2020
+  indicador: Población masculina de 8 a 14 años
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+REL_H_M:
+  descripcion: Resultado de dividir el total de hombres entre el total de mujeres y multiplicarlo por cien. Indica el número
+    de hombres por cada 100 mujeres.
+  fuente: INEGI, Censo 2020
+  indicador: Relación hombres-mujeres
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+SBASC:
+  descripcion: Porcentaje de población de 15 años o más sin educación básica
+  descripcion_ageb: Porcentaje de población de 15 años o más sin educación básica
+  fuente: CONAPO, Índice de marginación 2020
+  indicador: Porcentaje de población de 15 años o más sin educación básica
+  niveles:
+  - ageb
+  - municipio
+  rango: ''
+TAMLOC:
+  descripcion: Total de personas que residen habitualmente en la localidad, y se clasifica el tamaño con base en el número
+    de la población de la localidad.
+  fuente: INEGI, Censo 2020
+  indicador: Tamaño de localidad
+  niveles:
+  - municipio
+  - localidad
+  rango: 01..14
+TOTHOG:
+  descripcion: Hogares en viviendas particulares habitadas. Se considera un hogar en cada vivienda particular. Incluye casa
+    única en el terreno; casa que comparte terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad
+    o cuartería; vivienda en cuarto de azotea de un edificio; local no construido para habitación; vivienda móvil; refugio
+    y no especificado de vivienda particular.
+  fuente: INEGI, Censo 2020
+  indicador: Total de hogares censales
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+TVIVHAB:
+  descripcion: Viviendas particulares y colectivas habitadas. Incluye a las viviendas sin información de ocupantes
+  fuente: INEGI, Censo 2020
+  indicador: Total de viviendas habitadas
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+TVIVPAR:
+  descripcion: Viviendas particulares habitadas, deshabitadas y de uso temporal. Excluye a las viviendas sin información de
+    ocupantes.
+  fuente: INEGI, Censo 2020
+  indicador: Total de viviendas particulares
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+TVIVPARHAB:
+  descripcion: 'Viviendas particulares habitadas de cualquier clase: casa única en el terreno; casa que comparte terreno con
+    otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea de un edificio;
+    local no construido para habitación, vivienda móvil; refugio y no especificado de vivienda particular. Incluye a las viviendas
+    particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Total de viviendas particulares habitadas
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+VHAC:
+  descripcion: Porcentaje de viviendas particulares con hacinamiento
+  fuente: CONAPO, Índice de marginación 2020
+  indicador: Porcentaje de viviendas particulares con hacinamiento
+  niveles:
+  - municipio
+  rango: ''
+VIVPARH_CV:
+  descripcion: Viviendas particulares habitadas a las que se les captan sus características, incluye casa única en el terreno;
+    casa que comparte terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda
+    en cuarto de azotea de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin
+    información de ocupantes.
+  fuente: INEGI, Censo 2020
+  indicador: Total de viviendas particulares habitadas con características
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+VIVPAR_DES:
+  descripcion: Viviendas particulares deshabitadas.
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares deshabitadas
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+VIVPAR_HAB:
+  descripcion: 'Viviendas particulares habitadas de cualquier clase: casa única en el terreno; casa que comparte terreno con
+    otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea de un edificio;
+    local no construido para habitación, vivienda móvil; refugio y no especificado de vivienda particular. Excluye a las viviendas
+    particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+VIVPAR_UT:
+  descripcion: Viviendas particulares de uso temporal.
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares de uso temporal
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+VIVTOT:
+  descripcion: Viviendas particulares habitadas, deshabitadas, de uso temporal y colectivas. Incluye a las viviendas sin información
+    de ocupantes.
+  fuente: INEGI, Censo 2020
+  indicador: Total de viviendas
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+VPH_1CUART:
+  descripcion: 'Viviendas particulares habitadas que tienen sólo un cuarto. Comprende las viviendas particulares para las
+    que se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte terreno
+    con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea de
+    un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas con sólo un cuarto
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_1DOR:
+  descripcion: 'Viviendas particulares habitadas con un dormitorio. Comprende las viviendas particulares para las que se captaron
+    las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte terreno con otra(s);
+    casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea de un edificio y
+    no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas con un dormitorio
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0… 999999999
+VPH_2CUART:
+  descripcion: 'Viviendas particulares habitadas que tienen dos cuartos. Comprende las viviendas particulares para las que
+    se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte terreno
+    con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea de
+    un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas con dos cuartos
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_2YMASD:
+  descripcion: 'Viviendas particulares habitadas que usan para dormir entre 2 y 25 cuartos. Comprende las viviendas particulares
+    para las que se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte
+    terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea
+    de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas con dos dormitorios y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_3YMASC:
+  descripcion: 'Viviendas particulares habitadas que tienen entre 3 y 25 cuartos. Comprende las viviendas particulares para
+    las que se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte
+    terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea
+    de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas con 3 cuartos y más
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_AEASP:
+  descripcion: 'Viviendas particulares habitadas que tienen agua entubada y se abastecen del servicio público de agua. Comprende
+    las viviendas particulares para las que se captaron las características de la vivienda, clasificadas como: casa única
+    en el terreno; casa que comparte terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería;
+    vivienda en cuarto de azotea de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares
+    sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de agua entubada y se abastecen del servicio público de agua
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_AGUADV:
+  descripcion: 'Viviendas particulares habitadas que tienen disponibilidad de agua entubada dentro de la vivienda o sólo en
+    el patio o terreno. Comprende las viviendas particulares para las que se captaron las características de la vivienda,
+    clasificadas como: casa única en el terreno; casa que comparte terreno con otra(s); casa dúplex; departamento en edificio;
+    vivienda en vecindad o cuartería; vivienda en cuarto de azotea de un edificio y no especificado de vivienda particular.
+    Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de agua entubada en el ámbito de la vivienda
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_AGUAFV:
+  descripcion: 'Viviendas particulares habitadas que no tienen disponibilidad de agua entubada. Comprende las viviendas particulares
+    para las que se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte
+    terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea
+    de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que no disponen de agua entubada en el ámbito de la vivienda
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_AUTOM:
+  descripcion: 'Viviendas particulares habitadas que tienen automóvil o camioneta. Comprende las viviendas particulares para
+    las que se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte
+    terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea
+    de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de automóvil o camioneta
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_BICI:
+  descripcion: 'Viviendas particulares habitadas que tienen bicicleta que se utilice como medio de transporte. Comprende las
+    viviendas particulares para las que se captaron las características de la vivienda, clasificadas como: casa única en el
+    terreno; casa que comparte terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería;
+    vivienda en cuarto de azotea de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares
+    sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de bicicleta como medio de transporte
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_CEL:
+  descripcion: 'Viviendas particulares habitadas que tienen teléfono celular. Comprende las viviendas particulares para las
+    que se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte terreno
+    con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea de
+    un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de teléfono celular
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_CISTER:
+  descripcion: 'Viviendas particulares habitadas que tienen cisterna o aljibe. Comprende las viviendas particulares para las
+    que se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte terreno
+    con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea de
+    un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de cisterna o aljibe
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_CVJ:
+  descripcion: 'Viviendas particulares habitadas que tienen consola de videojuegos. Comprende las viviendas particulares para
+    las que se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte
+    terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea
+    de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de consola de videojuegos
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_C_ELEC:
+  descripcion: 'Viviendas particulares habitadas que tienen energía eléctrica. Comprende las viviendas particulares para las
+    que se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte terreno
+    con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea de
+    un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de energía eléctrica
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_C_SERV:
+  descripcion: 'Viviendas particulares habitadas que tienen energía eléctrica, agua entubada dentro de la vivienda o sólo
+    en el patio o terreno y drenaje conectado a la red pública; una fosa séptica o tanque séptico (biodigestor); una tubería
+    que va a dar a una barranca o grieta, río, lago o mar. Comprende las viviendas particulares para las que se captaron las
+    características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte terreno con otra(s); casa
+    dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea de un edificio y no especificado
+    de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de energía eléctrica, agua entubada de la red pública y drenaje
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_DRENAJ:
+  descripcion: 'Viviendas particulares habitadas que tienen drenaje conectado a la red pública; una fosa séptica o tanque
+    séptico (biodigestor); una tubería que va a dar a una barranca o grieta, río, lago o mar. Comprende las viviendas particulares
+    para las que se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte
+    terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea
+    de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de drenaje
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_DSADMA:
+  descripcion: 'Viviendas particulares habitadas que tienen drenaje conectado a la red pública; una fosa séptica o tanque
+    séptico (biodigestor); una tubería que va a dar a una barranca o grieta, río, lago o mar; taza de baño (excusado o sanitario);
+    letrina (pozo u hoyo) con admisión de agua. Comprende las viviendas particulares para las que se captaron las características
+    de la vivienda, clasificadas como: casa única en el terreno; casa que comparte terreno con otra(s); casa dúplex; departamento
+    en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea de un edificio y no especificado de vivienda
+    particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares que disponen de drenaje y sanitario con admisión de agua
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_EXCSA:
+  descripcion: 'Viviendas particulares habitadas que tienen taza de baño (excusado o sanitario). Comprende las viviendas particulares
+    para las que se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte
+    terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea
+    de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de excusado o sanitario
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_HMICRO:
+  descripcion: 'Viviendas particulares habitadas que tienen horno de microondas. Comprende las viviendas particulares para
+    las que se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte
+    terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea
+    de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de horno de microondas
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_INTER:
+  descripcion: 'Viviendas particulares habitadas que tienen Internet. Comprende las viviendas particulares para las que se
+    captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte terreno con
+    otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea de un edificio
+    y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de Internet
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_LAVAD:
+  descripcion: 'Viviendas particulares habitadas que tienen lavadora. Comprende las viviendas particulares para las que se
+    captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte terreno con
+    otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea de un edificio
+    y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de lavadora
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_LETR:
+  descripcion: 'Viviendas particulares habitadas que tienen letrina (pozo u hoyo). Comprende las viviendas particulares para
+    las que se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte
+    terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea
+    de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de letrina (pozo u hoyo)
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_MOTO:
+  descripcion: 'Viviendas particulares habitadas que tienen motocicleta o motoneta. Comprende las viviendas particulares para
+    las que se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte
+    terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea
+    de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de motocicleta o motoneta
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_NDACMM:
+  descripcion: 'Viviendas particulares habitadas que no tienen automóvil o camioneta ni motocicleta o motoneta. Comprende
+    las viviendas particulares para las que se captaron las características de la vivienda, clasificadas como: casa única
+    en el terreno; casa que comparte terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería;
+    vivienda en cuarto de azotea de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares
+    sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que no disponen de automóvil o camioneta, ni de motocicleta o motoneta
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_NDEAED:
+  descripcion: 'Viviendas particulares habitadas que no tienen energía eléctrica, agua entubada ni drenaje. Comprende las
+    viviendas particulares para las que se captaron las características de la vivienda, clasificadas como: casa única en el
+    terreno; casa que comparte terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería;
+    vivienda en cuarto de azotea de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares
+    sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que no disponen de energía eléctrica, agua entubada, ni drenaje
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_NODREN:
+  descripcion: 'Viviendas particulares habitadas que no tienen drenaje. Comprende las viviendas particulares para las que
+    se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte terreno
+    con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea de
+    un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que no disponen de drenaje
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_PC:
+  descripcion: 'Viviendas particulares habitadas que tienen computadora, laptop o tablet. Comprende las viviendas particulares
+    para las que se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte
+    terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea
+    de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de computadora, laptop o tablet
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_PISODT:
+  descripcion: 'Viviendas particulares habitadas con piso de cemento o firme, madera, mosaico u otro material. Comprende las
+    viviendas particulares para las que se captaron las características de la vivienda, clasificadas como: casa única en el
+    terreno; casa que comparte terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería;
+    vivienda en cuarto de azotea de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares
+    sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas con piso de material diferente de tierra
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+VPH_PISOTI:
+  descripcion: 'Viviendas particulares habitadas con piso de tierra. Comprende las viviendas particulares para las que se
+    captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte terreno con
+    otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea de un edificio
+    y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas con piso de tierra
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0...999999999
+VPH_RADIO:
+  descripcion: 'Viviendas particulares habitadas que tienen algún aparato o dispositivo para oír radio. Comprende las viviendas
+    particulares para las que se captaron las características de la vivienda, clasificadas como: casa única en el terreno;
+    casa que comparte terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda
+    en cuarto de azotea de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin
+    información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de radio
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_REFRI:
+  descripcion: 'Viviendas particulares habitadas que tienen refrigerador. Comprende las viviendas particulares para las que
+    se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte terreno
+    con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea de
+    un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de refrigerador
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_SINCINT:
+  descripcion: 'Viviendas particulares habitadas que no cuentan con computadora, laptop o tablet ni Internet. Comprende las
+    viviendas particulares para las que se captaron las características de la vivienda, clasificadas como: casa única en el
+    terreno; casa que comparte terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería;
+    vivienda en cuarto de azotea de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares
+    sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas sin computadora ni Internet
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_SINLTC:
+  descripcion: 'Viviendas particulares habitadas que no cuentan con línea telefónica fija, ni teléfono celular. Comprende
+    las viviendas particulares para las que se captaron las características de la vivienda, clasificadas como: casa única
+    en el terreno; casa que comparte terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería;
+    vivienda en cuarto de azotea de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares
+    sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas sin línea telefónica fija ni teléfono celular
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_SINRTV:
+  descripcion: 'Viviendas particulares habitadas que no cuentan con algún aparato o dispositivo para oír radio ni televisor.
+    Comprende las viviendas particulares para las que se captaron las características de la vivienda, clasificadas como: casa
+    única en el terreno; casa que comparte terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad
+    o cuartería; vivienda en cuarto de azotea de un edificio y no especificado de vivienda particular. Incluye a las viviendas
+    particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas sin radio ni televisor
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_SINTIC:
+  descripcion: 'Viviendas particulares habitadas que no cuentan con algún aparato o dispositivo para oír radio; televisor;
+    computadora, laptop o tablet; línea telefónica fija; teléfono celular; Internet; servicio de televisión de paga (cable
+    o satelital); servicio de películas, música o videos de paga por Internet ni consola de videojuegos. Comprende las viviendas
+    particulares para las que se captaron las características de la vivienda, clasificadas como: casa única en el terreno;
+    casa que comparte terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda
+    en cuarto de azotea de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin
+    información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas sin tecnologías de la información y de la comunicación (TIC)
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_SNBIEN:
+  descripcion: 'Viviendas particulares habitadas donde no cuentan con refrigerador; lavadora; horno de microondas automóvil
+    o camioneta; motocicleta o motoneta; bicicleta que se utilice como medio de transporte; algún aparato o dispositivo para
+    oír radio; televisor; computadora, laptop o tablet; Internet; línea telefónica fija; teléfono celular; servicio de televisión
+    de paga (cable o satelital); servicio de películas, música o videos de paga por Internet ni consola de videojuegos. Comprende
+    las viviendas particulares para las que se captaron las características de la vivienda, clasificadas como: casa única
+    en el terreno; casa que comparte terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería;
+    vivienda en cuarto de azotea de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares
+    sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas sin ningún bien
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_SPMVPI:
+  descripcion: 'Viviendas particulares habitadas que tienen servicio de películas, música o videos de paga por Internet. Comprende
+    las viviendas particulares para las que se captaron las características de la vivienda, clasificadas como: casa única
+    en el terreno; casa que comparte terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería;
+    vivienda en cuarto de azotea de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares
+    sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de servicio de películas, música o videos de paga por Internet
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_STVP:
+  descripcion: 'Viviendas particulares habitadas que tienen servicio de televisión de paga (cable o satelital). Comprende
+    las viviendas particulares para las que se captaron las características de la vivienda, clasificadas como: casa única
+    en el terreno; casa que comparte terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería;
+    vivienda en cuarto de azotea de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares
+    sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de servicio de televisión de paga
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_S_ELEC:
+  descripcion: 'Viviendas particulares habitadas que no tienen energía eléctrica. Comprende las viviendas particulares para
+    las que se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte
+    terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea
+    de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que no disponen de energía eléctrica
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_TELEF:
+  descripcion: 'Viviendas particulares habitadas que tienen línea telefónica fija. Comprende las viviendas particulares para
+    las que se captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte
+    terreno con otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea
+    de un edificio y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de línea telefónica fija
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_TINACO:
+  descripcion: 'Viviendas particulares habitadas que tienen tinaco. Comprende las viviendas particulares para las que se captaron
+    las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte terreno con otra(s);
+    casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea de un edificio y
+    no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de tinaco
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
+VPH_TV:
+  descripcion: 'Viviendas particulares habitadas que tienen televisor. Comprende las viviendas particulares para las que se
+    captaron las características de la vivienda, clasificadas como: casa única en el terreno; casa que comparte terreno con
+    otra(s); casa dúplex; departamento en edificio; vivienda en vecindad o cuartería; vivienda en cuarto de azotea de un edificio
+    y no especificado de vivienda particular. Incluye a las viviendas particulares sin información de ocupantes.'
+  fuente: INEGI, Censo 2020
+  indicador: Viviendas particulares habitadas que disponen de televisor
+  niveles:
+  - municipio
+  - localidad
+  - ageb
+  - manzana
+  rango: 0…999999999
