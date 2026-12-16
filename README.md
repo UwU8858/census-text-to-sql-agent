@@ -101,17 +101,18 @@ The data traps, how to cite and when to abstain travel in the tool descriptions,
 numbers; results go to `evals/resultados/` with date and model. `--falso` swaps `claude` for a fake that answers with the
 reference queries (used by CI). The 32 held-out questions refuse to run without `--final`.
 
-### Result (tuning set, 20 questions, run once)
+### Results (run once each, `claude -p --model sonnet`, 2026-12-16, database fingerprint `e1d325ec884b`)
 
-`claude -p --model sonnet`, 2026-12-16, database fingerprint `e1d325ec884b`: **19/20 = 95.0%** (Wilson 95% CI 76.4% to
-99.1%); every query executed, the one abstention question was answered correctly, no false abstentions. The single miss
-(F02, Toluca's neighbours) used the right table (`municipio_vecino`) but its structured answer did not match the
-reference set. Re-running only F02 once with the updated harness (`eval --solo F02`) passed (9 of 9 neighbours; report
-in `evals/resultados/`). That makes 20/20 only if you count a single re-run of the failed question, so the honest
-headline stays 19/20 from one pass, and F02 is flaky rather than fixed. The "table correct" metric (36.8%) is
-low because the model queries the clean `*_metricas` views while the references use base tables: it is not an error.
-This is the tuning set, so it is a smoke test, not a headline number; the 32 held-out questions have **not** been run.
-Report: `evals/resultados/`.
+| Set | Correct | Wilson 95% CI | Notes |
+|---|---|---|---|
+| **Held-out, 32 questions** (never used for tuning) | **32/32 = 100%** | 89.3% to 100% | 3/3 correct abstentions, 0 false abstentions, every query executed |
+| Tuning, 20 questions | 19/20 = 95% | 76.4% to 99.1% | the miss, F02 (Toluca's neighbours), passed on a single re-run: flaky, not fixed |
+
+Read these with care: one run per set, one model, and 52 questions written by the author, so the interval matters
+more than the point estimate; questions outside the bank's eight categories may do worse. The "table correct" metric
+(27.6% held-out, 36.8% tuning) is low because the model queries the clean `*_metricas` views while the references use
+base tables: it is not an error. The "cost" printed by the harness is the list-price equivalent; runs used a Claude
+subscription, not paid API credits. Reports, including raw answers: `evals/resultados/`.
 
 ## Optional: built-in API mode
 
