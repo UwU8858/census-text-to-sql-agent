@@ -80,7 +80,8 @@ def test_desde_fuentes_ni_intenta_la_descarga(tmp_path, monkeypatch):
 def test_la_huella_del_paquete_es_hex_valido():
     cfg = base_prearmada.cargar_fuentes()["base_prearmada"]
     assert len(cfg["sha256"]) == 64 and int(cfg["sha256"], 16) >= 0
-    assert cfg["url"].endswith("/v0.2.0/mx.duckdb")
+    assert cfg["url"].endswith(f"/{cfg['datos_version']}/mx.duckdb")
+    assert cfg["datos_version"] == "v0.2.0"  # la base no cambió en 0.2.1
 
 
 def test_dist_release_coincide_con_la_huella_del_paquete():
@@ -100,3 +101,47 @@ def test_cli_acepta_desde_fuentes(monkeypatch, tmp_path):
     monkeypatch.setattr(paquete_datos, "preparar_todo", lambda *a, **k: visto.update(k))
     assert cli.main(["datos", "--datos", str(tmp_path), "--desde-fuentes"]) == 0
     assert visto["desde_fuentes"] is True
+
+
+def test_reintenta_dos_veces_y_dice_el_motivo(tmp_path):
+    intentos, esperas, mensajes = [], [], []
+
+    def abrir_que_falla(url):
+        intentos.append(url)
+        raise OSError("conexión reiniciada")
+
+    with pytest.raises(BaseNoDisponible, match="conexión reiniciada"):
+        obtener_base(
+            tmp_path, log=mensajes.append, abrir=abrir_que_falla, validar=_sin_validar,
+            fuentes=_fuentes(), dormir=esperas.append,
+        )  # fmt: skip
+    assert len(intentos) == 3 and len(esperas) == 2
+    assert sum("conexión reiniciada" in m for m in mensajes) == 2
+
+
+def test_se_recupera_si_el_segundo_intento_funciona(tmp_path):
+    llamadas = []
+    bueno = _abrir_falso()
+
+    def abrir(url):
+        llamadas.append(url)
+        if len(llamadas) == 1:
+            raise OSError("falla pasajera")
+        return bueno(url)
+
+    ruta = obtener_base(
+        tmp_path, log=lambda *a: None, abrir=abrir, validar=_sin_validar, fuentes=_fuentes(), dormir=lambda s: None
+    )
+    assert ruta.exists() and len(llamadas) == 2
+
+
+def test_el_respaldo_avisa_motivo_y_duracion(tmp_path, monkeypatch):
+    mensajes = []
+    monkeypatch.setattr(
+        base_prearmada, "obtener_base", lambda *a, **k: (_ for _ in ()).throw(BaseNoDisponible("sin red"))
+    )
+    monkeypatch.setattr(paquete_datos, "descargar_todo", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("alto")))
+    with pytest.raises(RuntimeError, match="alto"):
+        paquete_datos.preparar_todo("15", tmp_path, log=mensajes.append)
+    aviso = next(m for m in mensajes if "Motivo" in m)
+    assert "sin red" in aviso and "10 a 25 minutos" in aviso

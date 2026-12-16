@@ -52,7 +52,9 @@ def preparar_todo(
         try:
             return obtener_base(datos, log)
         except BaseNoDisponible as e:
-            log(f"No se pudo usar la base ya armada ({e}). Se arma desde las fuentes oficiales (10 a 25 min, ~680 MB).")
+            log(
+                f"No se pudo usar la base ya armada. Motivo: {e}. Se arma desde las fuentes oficiales: tarda de 10 a 25 minutos y baja ~680 MB."
+            )
 
     descargar_todo(cve_ent, datos, con_denue, log)
     ruta = construir(cve_ent, datos, log=log)

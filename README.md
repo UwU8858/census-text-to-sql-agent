@@ -34,8 +34,8 @@ uvx pregunta-al-censo mcp            # needs uv: https://docs.astral.sh/uv/
 pip install pregunta-al-censo && pregunta-al-censo mcp
 ```
 
-Claude Code without the plugin: `claude mcp add censo -- uvx pregunta-al-censo mcp`. Before the package is on PyPI, use
-`uvx --from git+https://github.com/UwU8858/pregunta-al-censo pregunta-al-censo mcp`.
+Claude Code without the plugin: `claude mcp add censo -- uvx pregunta-al-censo mcp`. Before the package is on PyPI, pin a release:
+`uvx --from git+https://github.com/UwU8858/pregunta-al-censo@v0.2.1 pregunta-al-censo mcp`.
 
 ### Claude Desktop
 
@@ -44,7 +44,7 @@ Add this to `claude_desktop_config.json` (Settings > Developer > Edit Config) an
 ```json
 {
   "mcpServers": {
-    "censo": { "command": "uvx", "args": ["pregunta-al-censo", "mcp"] }
+    "censo": { "command": "uvx", "args": ["--from", "git+https://github.com/UwU8858/pregunta-al-censo@v0.2.1", "pregunta-al-censo", "mcp"] }
   }
 }
 ```

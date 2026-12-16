@@ -75,3 +75,33 @@ def test_sin_base_da_mensaje_claro(tmp_path):
     with pytest.raises(SystemExit) as e:
         cli.main(["--db", str(tmp_path / "no.duckdb"), "sql", "SELECT 1"])
     assert "pregunta-al-censo datos" in str(e.value)
+
+
+def test_catalogo_sin_fuentes_crudas_da_mensaje_claro(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cli, "_ruta_db", lambda args: tmp_path / "mx.duckdb")
+    assert cli.main(["catalogo", "--datos", str(tmp_path)]) == 1
+    err = capsys.readouterr().err
+    assert "--desde-fuentes" in err and "regenera" in err and "iter_dic.csv" in err
+
+
+def test_configuracion_fija_la_version_del_codigo(monkeypatch):
+    import json
+    from pathlib import Path
+
+    monkeypatch.setattr("shutil.which", lambda n: "/usr/bin/uvx" if n == "uvx" else None)
+    cmd, args = cli._comando_servidor()
+    assert cmd == "uvx" and f"@v{cli.__version__}" in args[1]
+    mcp = json.loads((Path(__file__).resolve().parents[1] / ".mcp.json").read_text())
+    assert mcp["mcpServers"]["censo"]["args"][1].endswith(f"@v{cli.__version__}")
+
+
+def test_versiones_coinciden():
+    import json
+    import tomllib
+    from pathlib import Path
+
+    raiz = Path(__file__).resolve().parents[1]
+    v = tomllib.loads((raiz / "pyproject.toml").read_text())["project"]["version"]
+    assert v == cli.__version__
+    assert json.loads((raiz / ".claude-plugin/plugin.json").read_text())["version"] == v
+    assert json.loads((raiz / ".claude-plugin/marketplace.json").read_text())["plugins"][0]["version"] == v

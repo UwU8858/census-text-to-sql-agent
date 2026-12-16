@@ -7,8 +7,17 @@ import json
 import sys
 from pathlib import Path
 
+from . import __version__
 from .catalogo import normalizar
 from .datos.descarga import DATOS
+
+REPO_GIT = "git+https://github.com/UwU8858/pregunta-al-censo"
+MENSAJE_SIN_FUENTES = (
+    "No se encontraron las fuentes crudas del INEGI ({ruta}/iter_dic.csv).\n"
+    "El comando `catalogo` regenera el catálogo y las vistas a partir de esas fuentes. "
+    "Si solo bajaste la base ya armada, no lo necesitas: ya viene lista.\n"
+    "Para regenerar desde las fuentes oficiales, corre primero `pregunta-al-censo datos --desde-fuentes`."
+)
 
 AVISO_SIN_MODELO = (
     "Modo sin modelo: esta pregunta no está en el banco de evaluación, así que no hay una consulta de referencia que "
@@ -59,7 +68,7 @@ def _comando_servidor() -> tuple[str, list[str]]:
     import shutil
 
     if shutil.which("uvx"):
-        return "uvx", ["pregunta-al-censo", "mcp"]
+        return "uvx", ["--from", f"{REPO_GIT}@v{__version__}", "pregunta-al-censo", "mcp"]
     exe = shutil.which("pregunta-al-censo")
     if exe:
         return exe, ["mcp"]
@@ -166,6 +175,9 @@ def cmd_catalogo(args) -> int:
     from .catalogo.generar import generar_variables
 
     datos = Path(args.datos)
+    if not (datos / "crudo" / "csv" / "iter_dic.csv").exists():
+        print(MENSAJE_SIN_FUENTES.format(ruta=datos / "crudo" / "csv"), file=sys.stderr)
+        return 1
     print(generar_variables(datos / "crudo" / "csv", datos / "crudo"))
     con = duckdb.connect(str(_ruta_db(args)))
     con.sql("LOAD spatial; SET geometry_always_xy = true")

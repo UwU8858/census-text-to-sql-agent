@@ -7,6 +7,7 @@ distinto, base que no pasa las pruebas de integridad), el llamador arma la base 
 from __future__ import annotations
 
 import hashlib
+import time
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
@@ -81,13 +82,23 @@ def obtener_base(
     abrir: Callable = _abrir,
     validar: Callable[[Path], None] = _validar_integridad,
     fuentes: dict | None = None,
+    esperas: tuple[float, ...] = (5, 15),
+    dormir: Callable[[float], None] = time.sleep,
 ) -> Path:
     """Deja ``datos/mx.duckdb`` listo desde la base ya armada. Lanza ``BaseNoDisponible`` si no se puede."""
     cfg = (fuentes or cargar_fuentes())["base_prearmada"]
     final = datos / "mx.duckdb"
     candidato = datos / "mx.duckdb.nueva"
     log(f"Bajando la base ya armada (~{cfg['tamano_bytes'] / 1e6:.0f} MB) ...")
-    bajar_base(cfg["url"], cfg["sha256"], candidato, log, abrir, cfg["tamano_bytes"])
+    for intento in range(len(esperas) + 1):
+        try:
+            bajar_base(cfg["url"], cfg["sha256"], candidato, log, abrir, cfg["tamano_bytes"])
+            break
+        except BaseNoDisponible as e:
+            if intento == len(esperas):
+                raise
+            log(f"  Falló la descarga ({e}). Reintento {intento + 1} de {len(esperas)} en {esperas[intento]:.0f} s ...")
+            dormir(esperas[intento])
     try:
         validar(candidato)
     except BaseNoDisponible:
