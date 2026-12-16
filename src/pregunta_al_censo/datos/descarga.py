@@ -12,10 +12,10 @@ from pathlib import Path
 
 import yaml
 
+from ..rutas import carpeta_datos
 from .zip_remoto import UA, extraer_miembros
 
-RAIZ = Path(__file__).resolve().parents[3]
-DATOS = RAIZ / "data"
+DATOS = carpeta_datos()
 
 
 def cargar_fuentes() -> dict:

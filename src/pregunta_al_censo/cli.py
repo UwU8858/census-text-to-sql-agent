@@ -12,8 +12,9 @@ from .datos.descarga import DATOS
 
 AVISO_SIN_MODELO = (
     "Modo sin modelo: esta pregunta no está en el banco de evaluación, así que no hay una consulta de referencia que "
-    "ejecutar. Para preguntas libres usa `--modelo claude-opus-5-5` (necesita la credencial de Anthropic en el entorno; "
-    'se activa en la fase 2). Mientras tanto puedes usar `pregunta-al-censo sql "SELECT ..."`.'
+    "ejecutar. Para preguntas libres usa tu propia IA con el servidor MCP (`pregunta-al-censo mcp`; ver README) o, "
+    "como opción, `--modelo claude-opus-5-5` (extra `[api]` y credencial de Anthropic en el entorno). "
+    'Mientras tanto puedes usar `pregunta-al-censo sql "SELECT ..."`.'
 )
 
 
@@ -35,7 +36,53 @@ def _imprimir_resultado(r) -> None:
 def cmd_datos(args) -> int:
     from .datos import preparar_todo
 
-    preparar_todo(args.entidad, Path(args.datos), con_denue=not args.sin_denue)
+    preparar_todo(
+        args.entidad,
+        Path(args.datos),
+        con_denue=not args.sin_denue,
+        limpiar=args.limpiar,
+        regenerar_catalogo=not args.limpiar,
+    )
+    return 0
+
+
+def cmd_mcp(args) -> int:
+    from .servidor_mcp import main as servir
+
+    servir()
+    return 0
+
+
+def _comando_servidor() -> tuple[str, list[str]]:
+    """El mejor comando para lanzar el servidor: uvx si existe; si no, el Python actual (alternativa con pip)."""
+    import shutil
+
+    if shutil.which("uvx"):
+        return "uvx", ["pregunta-al-censo", "mcp"]
+    exe = shutil.which("pregunta-al-censo")
+    if exe:
+        return exe, ["mcp"]
+    return sys.executable, ["-m", "pregunta_al_censo", "mcp"]
+
+
+def cmd_configurar(args) -> int:
+    """Imprime (o escribe, con --escribir) la configuración para Claude Desktop o Claude Code."""
+    cmd, a = _comando_servidor()
+    bloque = {"mcpServers": {"censo": {"command": cmd, "args": a}}}
+    if args.destino == "code":
+        print(f"claude mcp add censo -- {cmd} {' '.join(a)}")
+        return 0
+    if args.escribir:
+        ruta = Path(args.escribir)
+        actual = json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else {}
+        if ruta.exists():
+            ruta.with_suffix(".json.bak").write_text(ruta.read_text(encoding="utf-8"), encoding="utf-8")
+        actual.setdefault("mcpServers", {})["censo"] = bloque["mcpServers"]["censo"]
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        ruta.write_text(json.dumps(actual, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"Escrito en {ruta}. Reinicia Claude Desktop.")
+        return 0
+    print(json.dumps(bloque, indent=2))
     return 0
 
 
@@ -59,8 +106,14 @@ def cmd_ask(args) -> int:
         _imprimir_resultado(r)
         print(f"\nSQL:\n{coincide['sql']}\n\n{linea_fuentes(r.tablas)}")
         return 0
-    from . import agente
+    try:
+        import anthropic  # noqa: F401 - el modo API es opcional (extra [api])
 
+        from . import agente
+    except ImportError:
+        sys.exit(
+            "El modo API necesita el extra opcional: pip install 'pregunta-al-censo[api]'. Lo normal es usar tu IA con `pregunta-al-censo mcp`."
+        )
     try:
         res = agente.preguntar(args.pregunta, ej, modelo=args.modelo, salidas=Path(args.salidas))
     except Exception as e:  # noqa: BLE001 - se re-lanza si no es de credencial
@@ -142,14 +195,37 @@ def cmd_eval(args) -> int:
         r = calcular_respuestas(ruta)
         print(json.dumps(r["meta"], ensure_ascii=False))
         return 1 if r["problemas"] else 0
+    if args.modelo.startswith("claude-cli"):
+        return _eval_claude_cli(args, ruta)
     if args.modelo != "ninguno":
-        sys.exit("La evaluación con modelo se activa en la fase 2. Por ahora: --modelo ninguno (oráculo).")
+        sys.exit("Modelos válidos: ninguno (oráculo), claude-cli[:modelo] (tu `claude -p`) o --falso para CI.")
     ej = EjecutorSeguro(ruta)
     ev = evaluar(agente_oraculo(ej), args.conjunto, ruta, "ninguno", args.final)
     print(informe_md(ev))
     if args.guardar:
         print("Guardado:", *guardar(ev))
     return 0 if ev["metricas"]["exactitud"] == 1.0 else 1
+
+
+def _eval_claude_cli(args, ruta: Path) -> int:
+    """Corre el banco con `claude -p` + el servidor MCP (o con el ejecutor falso para CI)."""
+    from .evaluacion.claude_cli import ClaudeNoDisponible, agente_claude_cli, ejecutor_falso, ejecutor_real
+    from .evaluacion.correr import evaluar, guardar, informe_md
+
+    if args.conjunto != "ajuste" and not args.final:
+        sys.exit("Con tu propia IA solo se corren las preguntas de ajuste. Las reservadas exigen --final.")
+    modelo = args.modelo.split(":", 1)[1] if ":" in args.modelo else "sonnet"
+    ejecutor = ejecutor_falso(ruta) if args.falso else ejecutor_real
+    etiqueta = f"claude-cli-{modelo}" + ("-falso" if args.falso else "")
+    try:
+        ev = evaluar(agente_claude_cli(ruta, modelo, ejecutor), args.conjunto, ruta, etiqueta, args.final)
+    except ClaudeNoDisponible as e:
+        print(f"claude -p no está disponible: {e}")
+        return 3
+    print(informe_md(ev))
+    if args.guardar:
+        print("Guardado:", *guardar(ev))
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -163,7 +239,16 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--entidad", default="15")
     s.add_argument("--datos", default=str(DATOS))
     s.add_argument("--sin-denue", action="store_true")
+    s.add_argument("--limpiar", action="store_true", help="al terminar borra las fuentes crudas (queda solo mx.duckdb)")
     s.set_defaults(f=cmd_datos)
+
+    s = sub.add_parser("mcp", help="servidor MCP por stdio: úsalo con tu propia IA (Claude Code, Claude Desktop...)")
+    s.set_defaults(f=cmd_mcp)
+
+    s = sub.add_parser("configurar", help="imprime la configuración para Claude Desktop o Claude Code")
+    s.add_argument("destino", choices=["desktop", "code"], nargs="?", default="desktop")
+    s.add_argument("--escribir", metavar="RUTA", help="mezcla la configuración en este claude_desktop_config.json")
+    s.set_defaults(f=cmd_configurar)
 
     s = sub.add_parser("ask", help="hace una pregunta")
     s.add_argument("pregunta")
@@ -192,9 +277,12 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("verificar", help="pruebas de integridad de la base")
     s.set_defaults(f=cmd_verificar)
 
-    s = sub.add_parser("eval", help="evaluación (por ahora solo oráculo, --modelo ninguno)")
+    s = sub.add_parser("eval", help="evaluación: oráculo o tu propia IA con `claude -p`")
     s.add_argument("--conjunto", default="todo", choices=["todo", "ajuste", "reservadas"])
-    s.add_argument("--modelo", default="ninguno")
+    s.add_argument("--modelo", default="ninguno", help="ninguno (oráculo) | claude-cli[:sonnet] (tu `claude -p`)")
+    s.add_argument(
+        "--falso", action="store_true", help="con claude-cli: ejecutor falso (CI, sin llamar a ningún modelo)"
+    )
     s.add_argument("--final", action="store_true")
     s.add_argument("--guardar", action="store_true")
     s.add_argument("--recalcular", action="store_true", help="recalcula evals/respuestas.json")

@@ -10,8 +10,9 @@ from pathlib import Path
 import duckdb
 import yaml
 
-from ..datos.descarga import DATOS, RAIZ
+from ..datos.descarga import DATOS
 from ..herramientas.sql_seguro import EjecutorSeguro
+from ..rutas import RAIZ
 from .calificador import calificar, extraer
 
 EVALS = RAIZ / "evals"

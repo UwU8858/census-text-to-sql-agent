@@ -5,10 +5,11 @@ build-backend = "hatchling.build"
 [project]
 name = "pregunta-al-censo"
 version = "0.1.0"
-description = "Spanish-language geospatial Q&A agent over Mexican open data (INEGI census, CONAPO), with a verified benchmark"
+description = "MCP server + Claude Code plugin: Spanish-language geospatial Q&A over Mexican open data (INEGI census, CONAPO), with your own AI and a verified benchmark"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.12"
+keywords = ["mcp", "claude-code", "inegi", "censo", "mexico", "duckdb"]
 authors = [{ name = "Santiago Guardado Cabral" }]
 dependencies = [
   "duckdb>=2.0,<3",
@@ -21,11 +22,13 @@ dependencies = [
   "shapely>=2.0",
   "matplotlib>=3.9",
   "folium>=0.17",
-  "anthropic>=0.50",
+  "mcp>=2,<3",
+  "platformdirs>=4",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.8"]
+api = ["anthropic>=0.50"]  # optional: the built-in agent that calls the Anthropic API
+dev = ["pytest>=8", "ruff>=0.8", "anthropic>=0.50"]
 
 [project.scripts]
 pregunta-al-censo = "pregunta_al_censo.cli:main"
