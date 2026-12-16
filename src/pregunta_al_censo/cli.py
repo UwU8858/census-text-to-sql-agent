@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -60,11 +59,17 @@ def cmd_ask(args) -> int:
         _imprimir_resultado(r)
         print(f"\nSQL:\n{coincide['sql']}\n\n{linea_fuentes(r.tablas)}")
         return 0
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        sys.exit("El modo Claude necesita la credencial de Anthropic en el entorno (ANTHROPIC_API_KEY).")
-    from .agente import preguntar
+    from . import agente
 
-    res = preguntar(args.pregunta, ej, modelo=args.modelo, salidas=Path(args.salidas))
+    try:
+        res = agente.preguntar(args.pregunta, ej, modelo=args.modelo, salidas=Path(args.salidas))
+    except Exception as e:  # noqa: BLE001 - se re-lanza si no es de credencial
+        if type(e).__name__ == "AuthenticationError" or "authentication" in str(e).lower():
+            sys.exit(
+                "El modo Claude no encontró una credencial de Anthropic válida. "
+                "Inicia sesión con `ant auth login` o define ANTHROPIC_API_KEY."
+            )
+        raise
     if res.error:
         print(f"Error: {res.error}")
     if res.respuesta:

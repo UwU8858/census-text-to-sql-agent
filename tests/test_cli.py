@@ -11,11 +11,33 @@ def test_ask_modo_sin_modelo_es_un_stub_que_lo_dice(db_sintetica, capsys):
     assert code == 2 and "Modo sin modelo" in out and "claude-opus-5-5" in out
 
 
-def test_ask_modo_claude_sin_credencial_no_llama_a_nada(db_sintetica, monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+def test_ask_modo_claude_sin_credencial_da_mensaje_claro(db_sintetica, monkeypatch):
+    from pregunta_al_censo import agente
+
+    def sin_credencial(*a, **k):
+        raise TypeError("Could not resolve authentication method. Expected api_key or auth_token")
+
+    monkeypatch.setattr(agente, "preguntar", sin_credencial)
     with pytest.raises(SystemExit) as e:
         cli.main(["--db", str(db_sintetica), "ask", "hola", "--modelo", "claude-opus-5-5"])
-    assert "ANTHROPIC_API_KEY" in str(e.value)
+    assert "ant auth login" in str(e.value)
+
+
+def test_ask_modo_claude_no_exige_variable_de_entorno(db_sintetica, monkeypatch):
+    """Con `ant auth login` no hay ANTHROPIC_API_KEY y el cliente igual se autentica."""
+    from pregunta_al_censo import agente
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    llamado = {}
+
+    def falso(pregunta, ej, **k):
+        llamado["si"] = True
+        raise RuntimeError("fin de la prueba")
+
+    monkeypatch.setattr(agente, "preguntar", falso)
+    with pytest.raises(RuntimeError):
+        cli.main(["--db", str(db_sintetica), "ask", "hola", "--modelo", "claude-opus-5-5"])
+    assert llamado["si"]
 
 
 def test_ask_abstencion_del_banco(db_sintetica, capsys):
