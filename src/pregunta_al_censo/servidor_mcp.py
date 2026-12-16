@@ -24,12 +24,12 @@ from .herramientas.mapa import hacer_mapa as _hacer_mapa
 from .herramientas.sql_seguro import EjecutorSeguro, SQLFallo, SQLRechazado, validar
 from .rutas import carpeta_datos, carpeta_mapas, ruta_db
 
-DESCARGA_MB = 680  # ITER 2 + AGEB 25 + CONAPO 17 + Marco por rangos 15 + DENUE (25 sectores) 612
+DESCARGA_MB = 680  # solo si hay que armar la base desde las fuentes (ITER, AGEB, CONAPO, Marco y DENUE ~610)
 BASE_MB = 83
 AVISO_DESCARGA = (
-    f"Primera vez: voy a descargar datos abiertos del INEGI y el CONAPO (unos {DESCARGA_MB} MB en total, de los "
-    f"cuales DENUE son ~610 MB que se reducen a conteos) y armar una base local. Tarda unos 10 a 25 minutos según "
-    f"tu conexión. Al terminar borro las fuentes crudas y solo queda la base (~{BASE_MB} MB) en {{carpeta}}. "
+    f"Primera vez: voy a bajar la base ya armada con datos abiertos del INEGI y el CONAPO (unos {BASE_MB} MB, "
+    "verificada con SHA-256; tarda uno o dos minutos) y guardarla en {carpeta}. Si no se pudiera, la armo desde las "
+    f"fuentes oficiales: unos {DESCARGA_MB} MB y de 10 a 25 minutos. "
     "Llama a `estado_datos` para ver el avance y vuelve a preguntar cuando diga «lista»."
 )
 
@@ -153,7 +153,8 @@ servidor = MCPServer("pregunta-al-censo", instructions=INSTRUCCIONES)
 @servidor.tool(
     description=(
         "Dice si la base local de datos está lista, dónde está y cuánto pesa. Llámala primero. Si no existe, "
-        f"explica que la descarga pesa ~{DESCARGA_MB} MB (queda ~{BASE_MB} MB) y que tarda unos 10 a 25 minutos."
+        f"explica que la primera vez baja la base ya armada (~{BASE_MB} MB, uno o dos minutos) y que, si eso falla, "
+        f"la arma desde las fuentes oficiales (~{DESCARGA_MB} MB, 10 a 25 minutos)."
     )
 )
 def estado_datos() -> str:
@@ -162,9 +163,9 @@ def estado_datos() -> str:
 
 @servidor.tool(
     description=(
-        f"Descarga (~{DESCARGA_MB} MB de fuentes oficiales) y arma la base local en segundo plano; al terminar borra "
-        f"las fuentes crudas y deja solo la base (~{BASE_MB} MB) en la carpeta de datos del usuario. Avisa al usuario "
-        "del peso antes. Regresa de inmediato: consulta `estado_datos` para ver el avance."
+        f"Baja la base ya armada (~{BASE_MB} MB, verificada con SHA-256) a la carpeta de datos del usuario, en segundo "
+        f"plano; si no se puede, la arma desde las fuentes oficiales (~{DESCARGA_MB} MB, 10 a 25 minutos) y borra las "
+        "fuentes crudas. Avisa al usuario del peso antes. Regresa de inmediato: consulta `estado_datos` para ver el avance."
     )
 )
 def preparar_datos() -> str:

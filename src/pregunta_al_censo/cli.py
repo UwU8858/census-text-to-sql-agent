@@ -42,6 +42,7 @@ def cmd_datos(args) -> int:
         con_denue=not args.sin_denue,
         limpiar=args.limpiar,
         regenerar_catalogo=not args.limpiar,
+        desde_fuentes=args.desde_fuentes,
     )
     return 0
 
@@ -240,6 +241,11 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--datos", default=str(DATOS))
     s.add_argument("--sin-denue", action="store_true")
     s.add_argument("--limpiar", action="store_true", help="al terminar borra las fuentes crudas (queda solo mx.duckdb)")
+    s.add_argument(
+        "--desde-fuentes",
+        action="store_true",
+        help="no usa la base ya armada (~83 MB): descarga las fuentes oficiales (~680 MB) y la arma aquí",
+    )
     s.set_defaults(f=cmd_datos)
 
     s = sub.add_parser("mcp", help="servidor MCP por stdio: úsalo con tu propia IA (Claude Code, Claude Desktop...)")

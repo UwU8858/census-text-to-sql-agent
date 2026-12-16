@@ -26,3 +26,9 @@ conapo:
     url: https://conapo.segob.gob.mx/work/models/CONAPO/Datos_Abiertos/Municipio/IMM_2020.xlsx
   ageb:
     url: https://conapo.segob.gob.mx/work/models/CONAPO/Datos_Abiertos/Marginacion/IMU_2020.zip
+# Base ya armada (se publica como archivo adjunto del release de GitHub). El SHA-256 viaja con el paquete:
+# así la descarga se verifica contra algo que no vive en el mismo servidor que el archivo.
+base_prearmada:
+  url: https://github.com/UwU8858/pregunta-al-censo/releases/download/v0.1.0/mx.duckdb
+  sha256: 3fe2c8bea630817a2d5f9ddfe7caffe6ac2c1ed40652cfb0810c0d6cb1532775
+  tamano_bytes: 82587648

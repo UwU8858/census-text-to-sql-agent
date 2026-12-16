@@ -33,15 +33,26 @@ def preparar_todo(
     log=print,
     limpiar: bool = False,
     regenerar_catalogo: bool = True,
+    desde_fuentes: bool = False,
 ) -> Path:
-    """Un comando: descarga, construye mx.duckdb, genera catálogo, vistas y corre las pruebas de integridad.
+    """Un comando: deja ``mx.duckdb`` lista.
+
+    Por omisión baja la base ya armada (~83 MB, verificada con SHA-256); si eso falla, o con ``desde_fuentes=True``,
+    descarga las fuentes oficiales, construye mx.duckdb, genera catálogo, vistas y corre las pruebas de integridad.
 
     ``limpiar=True`` borra las fuentes crudas al terminar (solo si las pruebas de integridad pasaron).
     ``regenerar_catalogo=False`` conserva el ``variables.yaml`` que viene con el paquete (instalación con uvx/pip).
     """
     from ..catalogo import cargar_variables, crear_vistas
     from ..catalogo.generar import generar_variables
+    from .base_prearmada import BaseNoDisponible, obtener_base
     from .construir_base import construir
+
+    if not desde_fuentes:
+        try:
+            return obtener_base(datos, log)
+        except BaseNoDisponible as e:
+            log(f"No se pudo usar la base ya armada ({e}). Se arma desde las fuentes oficiales (10 a 25 min, ~680 MB).")
 
     descargar_todo(cve_ent, datos, con_denue, log)
     ruta = construir(cve_ent, datos, log=log)

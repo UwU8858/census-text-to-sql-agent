@@ -1,0 +1,98 @@
+"""Descarga de la base ya armada, con una descarga falsa (sin red)."""
+
+from __future__ import annotations
+
+import hashlib
+import io
+
+import pytest
+
+from pregunta_al_censo import datos as paquete_datos
+from pregunta_al_censo.datos import base_prearmada
+from pregunta_al_censo.datos.base_prearmada import BaseNoDisponible, obtener_base
+
+CONTENIDO = b"contenido-de-una-base-falsa" * 1000
+SHA = hashlib.sha256(CONTENIDO).hexdigest()
+
+
+def _fuentes(sha: str = SHA) -> dict:
+    return {"base_prearmada": {"url": "https://ejemplo.invalid/mx.duckdb", "sha256": sha, "tamano_bytes": len(CONTENIDO)}}
+
+
+def _abrir_falso(contenido: bytes = CONTENIDO):
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    return lambda url: Resp(contenido)
+
+
+def _sin_validar(ruta):
+    return None
+
+
+def test_funciona_y_deja_la_base(tmp_path):
+    ruta = obtener_base(tmp_path, abrir=_abrir_falso(), validar=_sin_validar, fuentes=_fuentes())
+    assert ruta == tmp_path / "mx.duckdb"
+    assert ruta.read_bytes() == CONTENIDO
+    assert not list(tmp_path.glob("*.part")) and not (tmp_path / "mx.duckdb.nueva").exists()
+
+
+def test_rechaza_checksum_malo_y_no_deja_nada(tmp_path):
+    with pytest.raises(BaseNoDisponible, match="SHA-256"):
+        obtener_base(tmp_path, abrir=_abrir_falso(), validar=_sin_validar, fuentes=_fuentes(sha="0" * 64))
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_rechaza_archivo_alterado(tmp_path):
+    with pytest.raises(BaseNoDisponible):
+        obtener_base(tmp_path, abrir=_abrir_falso(CONTENIDO[:-1] + b"X"), validar=_sin_validar, fuentes=_fuentes())
+    assert not (tmp_path / "mx.duckdb").exists()
+
+
+def test_respaldo_desde_fuentes_si_la_descarga_falla(tmp_path, monkeypatch):
+    llamadas = []
+    monkeypatch.setattr(base_prearmada, "obtener_base", lambda *a, **k: (_ for _ in ()).throw(BaseNoDisponible("x")))
+    monkeypatch.setattr(paquete_datos, "descargar_todo", lambda *a, **k: llamadas.append("descargar"))
+    monkeypatch.setattr("pregunta_al_censo.datos.construir_base.construir", lambda *a, **k: llamadas.append("construir"))
+    with pytest.raises(Exception):  # noqa: B017 - la base falsa no existe: basta ver que se intentó armar desde fuentes
+        paquete_datos.preparar_todo("15", tmp_path, log=lambda *a: None)
+    assert llamadas[:2] == ["descargar", "construir"]
+
+
+def test_desde_fuentes_ni_intenta_la_descarga(tmp_path, monkeypatch):
+    def prohibido(*a, **k):
+        raise AssertionError("no debía intentar la base ya armada")
+
+    monkeypatch.setattr(base_prearmada, "obtener_base", prohibido)
+    monkeypatch.setattr(paquete_datos, "descargar_todo", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("fuentes")))
+    with pytest.raises(RuntimeError, match="fuentes"):
+        paquete_datos.preparar_todo("15", tmp_path, log=lambda *a: None, desde_fuentes=True)
+
+
+def test_la_huella_del_paquete_es_hex_valido():
+    cfg = base_prearmada.cargar_fuentes()["base_prearmada"]
+    assert len(cfg["sha256"]) == 64 and int(cfg["sha256"], 16) >= 0
+    assert cfg["url"].endswith("/v0.1.0/mx.duckdb")
+
+
+def test_dist_release_coincide_con_la_huella_del_paquete():
+    from pathlib import Path
+
+    d = Path(__file__).resolve().parents[1] / "dist-release"
+    if not (d / "mx.duckdb").exists():
+        pytest.skip("no hay dist-release/ en este clon")
+    esperado = base_prearmada.cargar_fuentes()["base_prearmada"]["sha256"]
+    assert (d / "mx.duckdb.sha256").read_text().split()[0] == esperado
+
+
+def test_cli_acepta_desde_fuentes(monkeypatch, tmp_path):
+    from pregunta_al_censo import cli
+
+    visto = {}
+    monkeypatch.setattr(paquete_datos, "preparar_todo", lambda *a, **k: visto.update(k))
+    assert cli.main(["datos", "--datos", str(tmp_path), "--desde-fuentes"]) == 0
+    assert visto["desde_fuentes"] is True
