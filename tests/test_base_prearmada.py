@@ -80,7 +80,7 @@ def test_desde_fuentes_ni_intenta_la_descarga(tmp_path, monkeypatch):
 def test_la_huella_del_paquete_es_hex_valido():
     cfg = base_prearmada.cargar_fuentes()["base_prearmada"]
     assert len(cfg["sha256"]) == 64 and int(cfg["sha256"], 16) >= 0
-    assert cfg["url"].endswith("/v0.1.0/mx.duckdb")
+    assert cfg["url"].endswith("/v0.2.0/mx.duckdb")
 
 
 def test_dist_release_coincide_con_la_huella_del_paquete():
