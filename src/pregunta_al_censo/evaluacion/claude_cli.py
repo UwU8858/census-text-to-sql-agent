@@ -63,7 +63,9 @@ INSTRUCCION = (
     "Responde la pregunta usando SOLO las herramientas del servidor MCP «censo» (empieza por la guía de sus "
     "instrucciones). Cuando termines, entrega la respuesta final en el formato JSON pedido: pon en `cifras` las "
     "cifras clave (con `clave` = cvegeo cuando sean lugares), el SQL final en `sql_final`, y si el dato no existe "
-    "usa sin_respuesta=true con el motivo, sin inventar."
+    "usa sin_respuesta=true con el motivo, sin inventar. Si la respuesta es una lista o un conjunto de lugares "
+    "(p. ej. los vecinos de un municipio), pon CADA lugar en `cifras` con su cvegeo en `clave` (y `valor` = la "
+    "métrica pedida, o 0 si solo se pide el conjunto)."
 )
 
 

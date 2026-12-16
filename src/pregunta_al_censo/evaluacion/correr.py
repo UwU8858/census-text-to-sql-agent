@@ -98,6 +98,7 @@ def evaluar(
                 "abstuvo": (salida["candidato"] or {}).get("tipo") == "abstencion",
                 "debia_abstenerse": p["tipo"] == "abstencion",
                 "sql": salida.get("sql"),
+                "candidato": salida.get("candidato"),
                 "pasos": salida.get("pasos", 0),
                 "tokens": salida.get("tokens", 0),
                 "costo_usd": salida.get("costo_usd", 0.0),

@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   pruebas:
-    name: Pruebas y ruff (sin datos reales, sin API de Anthropic)
+    name: Pruebas, ruff y format (sin datos reales, sin API de Anthropic)
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -31,6 +31,7 @@ jobs:
           cache-dependency-path: pyproject.toml
       - run: python -m pip install -e ".[dev]"
       - run: ruff check .
+      - run: ruff format --check .
       - run: pytest -q
 
   oraculo:
@@ -55,3 +56,4 @@ jobs:
       - run: pregunta-al-censo datos --entidad 15
       - run: pytest -q -ra
       - run: pregunta-al-censo eval --modelo ninguno
+      - run: pregunta-al-censo eval --modelo claude-cli --falso --conjunto ajuste  # harness with a fake `claude`; no model, no API

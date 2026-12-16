@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "censo": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/UwU8858/pregunta-al-censo", "pregunta-al-censo", "mcp"]
+    }
+  }
+}

@@ -1,14 +1,73 @@
 # pregunta-al-censo
 
-Spanish-language geospatial Q&A over Mexican open data (INEGI census, CONAPO marginalization index), with a
-**verified benchmark**: every reference answer is computed by a script, never typed by hand.
+Ask questions in Spanish about Mexican open data (INEGI census 2020, CONAPO marginalization index, DENUE counts) and get
+**answers, maps and cited sources, using your own Claude**. No API key, nothing to host: it is an
+[MCP](https://modelcontextprotocol.io) server plus a Claude Code plugin that runs on your machine, and the AI that
+reasons is the one you already use (Claude Code, Claude Desktop, any MCP client).
 
-> **Status: phase 1 (no model).** Data pipeline, metric catalog, sealed read-only SQL executor, 52-question benchmark
-> with an oracle mode (100% by construction), map generator and CLI are done and tested. The Claude agent is written
-> and unit-tested against a fake client, but **it has not been run against the API yet** (phase 2).
+![A session: question, three tool calls, answer and map](docs/demo.gif)
 
-Scope of v1: the State of Mexico (125 municipalities, 4,465 urban AGEBs, 136,907 blocks). The loader takes any state
-code, so scaling to the whole country is a matter of download time.
+Scope of v1: the State of Mexico (125 municipalities, 4,465 urban AGEBs, 136,907 blocks). Everything is computed by the
+sealed SQL tool over a local DuckDB file (~83 MB); the model never invents a figure it did not query.
+
+## Use it with your own Claude
+
+### Claude Code (plugin)
+
+```bash
+claude plugin marketplace add UwU8858/pregunta-al-censo
+claude plugin install pregunta-al-censo
+```
+
+Then just ask: *"¿Qué municipios del Edomex tienen más viviendas con internet? Hazme un mapa."* The plugin adds the MCP
+server (`censo`) and a short skill with the workflow.
+
+### Any MCP client, one command
+
+```bash
+uvx pregunta-al-censo mcp            # needs uv: https://docs.astral.sh/uv/
+# no uv? use pip:
+pip install pregunta-al-censo && pregunta-al-censo mcp
+```
+
+Claude Code without the plugin: `claude mcp add censo -- uvx pregunta-al-censo mcp`. Before the package is on PyPI, use
+`uvx --from git+https://github.com/UwU8858/pregunta-al-censo pregunta-al-censo mcp`.
+
+### Claude Desktop
+
+Add this to `claude_desktop_config.json` (Settings > Developer > Edit Config) and restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "censo": { "command": "uvx", "args": ["pregunta-al-censo", "mcp"] }
+  }
+}
+```
+
+Without uv, run `pregunta-al-censo configurar desktop` after `pip install`: it prints the right block for your machine
+(`--escribir RUTA` merges it into the file and keeps a `.bak`).
+
+### First run: the data
+
+The first question triggers a one-time download and build, with a notice of the size: about **680 MB** of official
+sources (DENUE is ~610 MB and is reduced to counts), 10 to 25 minutes. When it finishes the raw sources are deleted and
+only the database stays (~**83 MB**) in your user data folder (`platformdirs`; override with `PREGUNTA_AL_CENSO_DATOS`).
+`estado_datos` shows progress; `preparar_datos` starts it by hand. Maps are saved next to the database (`mapas/`).
+
+### MCP tools
+
+| Tool | What it does |
+|---|---|
+| `estado_datos` / `preparar_datos` | Is the local database ready? Download and build it (background, with progress). |
+| `buscar_metricas` | Search the catalog of ~60 curated metrics (right denominator, Spanish synonyms). |
+| `buscar_lugar` | Resolve a municipality or locality name to its `cvegeo` (warns about ambiguity). |
+| `describir_tabla` | Columns, types and sample rows of a table or view. |
+| `consultar_sql` | One read-only `SELECT` (DuckDB + spatial) through the sealed executor; returns rows and the source line. |
+| `hacer_mapa` | Choropleth PNG/HTML from a query with `cvegeo` + a numeric column; returns the file path. |
+
+The data traps, how to cite and when to abstain travel in the tool descriptions, in the server instructions and in the
+`guia_censo` MCP prompt.
 
 ## Why it is not "just text-to-SQL"
 
@@ -26,16 +85,38 @@ code, so scaling to the whole country is a matter of download time.
 - **Measured, not demoed**: 52 questions (20 for tuning, 32 held out), 17 with an independent second reference in
   pandas/GeoPandas, a deterministic grader that compares numbers (no LLM judge) and an oracle mode that must score 100%.
 
-## Quick start
+## Evaluation with your own AI
+
+`pregunta-al-censo eval --modelo claude-cli:sonnet --conjunto ajuste --guardar` runs the benchmark through `claude -p`
+(your login or plan, **no paid API calls**) with only this MCP server allowed (`--strict-mcp-config`, `--tools ""`,
+`--allowedTools` limited to the seven `mcp__censo__*` tools) and a JSON-schema final answer. The grader compares
+numbers; results go to `evals/resultados/` with date and model. `--falso` swaps `claude` for a fake that answers with the
+reference queries (used by CI). The 32 held-out questions refuse to run without `--final`.
+
+### Result (tuning set, 20 questions, run once)
+
+`claude -p --model sonnet`, 2026-12-16, database fingerprint `e1d325ec884b`: **19/20 = 95.0%** (Wilson 95% CI 76.4% to
+99.1%); every query executed, the one abstention question was answered correctly, no false abstentions. The single miss
+(F02, Toluca's neighbours) used the right table (`municipio_vecino`) but its structured answer did not match the
+reference set; the raw answer was not stored in that run (the harness now keeps it). The "table correct" metric (36.8%) is
+low because the model queries the clean `*_metricas` views while the references use base tables: it is not an error.
+This is the tuning set, so it is a smoke test, not a headline number; the 32 held-out questions have **not** been run.
+Report: `evals/resultados/`.
+
+## Optional: built-in API mode
+
+If you would rather have the project call the Anthropic API itself (you pay for the tokens), install the extra:
+`pip install 'pregunta-al-censo[api]'` and run `pregunta-al-censo ask "..." --modelo claude-opus-5-5`
+(credentials from the environment). It uses the official SDK with adaptive thinking, prompt caching and a tool loop;
+the test suite never calls the API. It is not the main path and has not been run for real.
+
+## Command line
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-
-pregunta-al-censo datos --entidad 15      # downloads the sources and builds data/mx.duckdb (~85 MB), runs integrity checks
-pregunta-al-censo verificar               # integrity checks again
+pregunta-al-censo datos --entidad 15      # build the database from the official sources (add --limpiar to delete raw files)
+pregunta-al-censo verificar               # integrity checks
 pregunta-al-censo eval --modelo ninguno   # oracle mode: runs the reference queries, must print 100%
-pregunta-al-censo ask "¿Cuántos habitantes tenía Ecatepec en el censo 2020?"   # no-model mode: answers bank questions only
 pregunta-al-censo sql "SELECT NOM_MUN, POBTOT FROM municipio ORDER BY POBTOT DESC LIMIT 5"
 pregunta-al-censo mapa "SELECT cvegeo, pct_viviendas_internet FROM municipio_metricas" --titulo "Viviendas con internet" --salida salidas/internet.png
 ```
@@ -43,12 +124,6 @@ pregunta-al-censo mapa "SELECT cvegeo, pct_viviendas_internet FROM municipio_met
 `datos` is reproducible and polite with the sources: files above 200 MB are never downloaded whole (the Marco
 Geoestadístico ZIP, 227 MB, is read with HTTP `Range` requests and only the 4 needed layers, ~15 MB, are extracted);
 DENUE is reduced to **counts only** (no names, phones, e-mails or addresses are ever stored).
-
-### Claude mode (phase 2, not run yet)
-
-`pregunta-al-censo ask "..." --modelo claude-opus-5-5` uses the official `anthropic` SDK with `Anthropic()` (credentials
-from the environment), adaptive thinking, prompt caching, six strict tools and an own tool loop with a step limit and
-cost accounting. The test-suite never calls the API.
 
 ## Data sources and attribution
 
@@ -65,29 +140,32 @@ the project's own calculations over their public data.
 Per INEGI's terms, every answer and map carries a line such as "Fuente: INEGI, Censo de Población y Vivienda 2020 (ITER);
 CONAPO, Índice de marginación 2020. Cálculos propios; no los hizo ni los avala el INEGI ni el CONAPO." That line is built
 by the code from the tables used, not written by the model. The data files themselves are **not** redistributed in this
-repository (`data/` is git-ignored); the pipeline downloads them from the official sources.
+repository; the pipeline downloads them from the official sources into your machine.
 
 ## Layout
 
 ```
+.claude-plugin/ plugin.json, marketplace.json     .mcp.json   skills/preguntar-al-censo/SKILL.md
 src/pregunta_al_censo/
+  servidor_mcp.py  MCP server (stdio)      guia.py  traps, citing, abstaining    rutas.py  user data folder
   datos/        download (incl. remote ZIP by ranges), cleaning, DuckDB build, integrity checks
   catalogo/     metricas.yaml (curated), variables.yaml (generated from the official dictionaries), views
   herramientas/ sealed SQL executor, place search, table description, maps (PNG/HTML)
-  evaluacion/   grader, benchmark, second references (pandas), oracle runner
-  agente.py     Claude agent (prepared)    cli.py   command line
-evals/          preguntas.yaml, respuestas.json (computed), calcular_respuestas.py
+  evaluacion/   grader, benchmark, second references (pandas), oracle runner, claude -p harness
+  agente.py     optional Anthropic API agent ([api] extra)    cli.py   command line
+evals/          preguntas.yaml, respuestas.json (computed), calcular_respuestas.py, resultados/
 DATA.md · DESIGN.md · EVAL.md · PLAN.md   design documents (Spanish)
 ```
 
 ## Development
 
 ```bash
-ruff check . && pytest -q
+pip install -e ".[dev]" && ruff check . && ruff format --check . && pytest -q
+claude plugin validate .
 ```
 
-Tests that need the real database are skipped when `data/mx.duckdb` is missing. The CI runs them in a second job after
-building the data once (cached).
+Tests that need the real database are skipped when it is missing; the MCP tests use a small synthetic database and
+both an in-memory client and a real stdio session. CI runs the rest in a second job after building the data once (cached).
 
 ## License
 

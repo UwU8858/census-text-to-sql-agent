@@ -1,0 +1,12 @@
+{
+  "name": "pregunta-al-censo",
+  "owner": { "name": "Santiago Guardado Cabral" },
+  "description": "Spanish-language Q&A over Mexican open data (INEGI census, CONAPO) with your own Claude.",
+  "plugins": [
+    {
+      "name": "pregunta-al-censo",
+      "source": "./",
+      "description": "Spanish-language Q&A over Mexican open data (INEGI census, CONAPO) with your own Claude: MCP server, sealed SQL, maps, cited sources."
+    }
+  ]
+}
