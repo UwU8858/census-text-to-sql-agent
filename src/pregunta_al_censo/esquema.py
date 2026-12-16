@@ -18,12 +18,18 @@ TABLAS_AUXILIARES = {"denue_edicion"}
 
 FUENTES_POR_TABLA = {
     "entidad": ["INEGI, Censo de Población y Vivienda 2020 (ITER)", "INEGI, Marco Geoestadístico, Censo 2020"],
-    "municipio": ["INEGI, Censo de Población y Vivienda 2020 (ITER)", "CONAPO, Índice de marginación 2020",
-                  "INEGI, Marco Geoestadístico, Censo 2020"],
+    "municipio": [
+        "INEGI, Censo de Población y Vivienda 2020 (ITER)",
+        "CONAPO, Índice de marginación 2020",
+        "INEGI, Marco Geoestadístico, Censo 2020",
+    ],
     "municipio_vecino": ["INEGI, Marco Geoestadístico, Censo 2020"],
     "localidad": ["INEGI, Censo de Población y Vivienda 2020 (ITER)"],
-    "ageb": ["INEGI, Censo de Población y Vivienda 2020 (resultados por AGEB y manzana urbana)",
-             "CONAPO, Índice de marginación urbana 2020", "INEGI, Marco Geoestadístico, Censo 2020"],
+    "ageb": [
+        "INEGI, Censo de Población y Vivienda 2020 (resultados por AGEB y manzana urbana)",
+        "CONAPO, Índice de marginación urbana 2020",
+        "INEGI, Marco Geoestadístico, Censo 2020",
+    ],
     "manzana": ["INEGI, Censo de Población y Vivienda 2020 (resultados por AGEB y manzana urbana)"],
     "denue_conteo": ["INEGI, DENUE (conteos agregados)"],
     "scian": ["INEGI, DENUE"],

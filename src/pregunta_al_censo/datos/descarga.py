@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import csv
 import hashlib
-import io
 import urllib.request
 import zipfile
 from collections import Counter
@@ -83,8 +82,13 @@ def contar_denue_zip(ruta_zip: Path, cve_ent: str) -> tuple[Counter, dict[str, s
     cuentas: Counter = Counter()
     nombres: dict[str, str] = {}
     with zipfile.ZipFile(ruta_zip) as z:
-        csvs = [i for i in z.infolist() if i.filename.lower().endswith(".csv") and "diccionario" not in i.filename.lower()
-                and "conjunto_de_datos" in i.filename.lower()]
+        csvs = [
+            i
+            for i in z.infolist()
+            if i.filename.lower().endswith(".csv")
+            and "diccionario" not in i.filename.lower()
+            and "conjunto_de_datos" in i.filename.lower()
+        ]
         for info in csvs:
             with z.open(info) as f:
                 lector = csv.reader(_lineas_decodificadas(f))
@@ -132,6 +136,7 @@ def preparar_denue(cve_ent: str, fuentes: dict, temp: Path, salida: Path, proces
 
 
 # ---------- orquestador ----------
+
 
 def descargar_todo(cve_ent: str = "15", datos: Path = DATOS, con_denue: bool = True, log=print) -> Path:
     f = cargar_fuentes()

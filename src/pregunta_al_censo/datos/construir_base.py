@@ -6,9 +6,6 @@ localidad, ageb, manzana, denue_conteo y scian (ver ``esquema.py``).
 
 from __future__ import annotations
 
-import csv
-import io
-import re
 import zipfile
 from pathlib import Path
 
@@ -94,6 +91,7 @@ def construir(cve_ent: str = "15", datos: Path = DATOS, destino: Path | None = N
     ta = _columnas_tipadas(con, "ageb_txt", cols_ageb)
     con.sql(f"CREATE TEMP TABLE iter AS SELECT {', '.join(ti)} FROM iter_txt")
     con.sql(f"CREATE TEMP TABLE agebmz AS SELECT {', '.join(ta)} FROM ageb_txt")
+
     def sin_claves(cols, quitar=()):
         return [c for c in cols if c not in CLAVES_TEXTO and c not in quitar]
 
@@ -105,8 +103,36 @@ def construir(cve_ent: str = "15", datos: Path = DATOS, destino: Path | None = N
     imu = imu[imu["ENT"].astype(str) == cve_ent]
     con.register("imm_df", imm)
     con.register("imu_df", imu)
-    marg_m = ["ANALF", "SBASC", "OVSDE", "OVSEE", "OVSAE", "OVPT", "VHAC", "PL_5000", "PO2SM", "IM_2020", "GM_2020", "IMN_2020"]
-    marg_a = ["P6A14NAE", "SBASC", "PSDSS", "OVSDE", "OVSEE", "OVSAE", "OVPT", "OVSREF", "OVSINT", "OVSCEL", "OVHAC", "IM_2020", "GM_2020", "IMN_2020"]
+    marg_m = [
+        "ANALF",
+        "SBASC",
+        "OVSDE",
+        "OVSEE",
+        "OVSAE",
+        "OVPT",
+        "VHAC",
+        "PL_5000",
+        "PO2SM",
+        "IM_2020",
+        "GM_2020",
+        "IMN_2020",
+    ]
+    marg_a = [
+        "P6A14NAE",
+        "SBASC",
+        "PSDSS",
+        "OVSDE",
+        "OVSEE",
+        "OVSAE",
+        "OVPT",
+        "OVSREF",
+        "OVSINT",
+        "OVSCEL",
+        "OVHAC",
+        "IM_2020",
+        "GM_2020",
+        "IMN_2020",
+    ]
     colisiones = (set(marg_m) | set(marg_a)) & set(cols_iter + cols_ageb)
     if colisiones:
         raise ValueError(f"Columnas de CONAPO chocan con las del censo: {colisiones}")
@@ -115,7 +141,9 @@ def construir(cve_ent: str = "15", datos: Path = DATOS, destino: Path | None = N
     log("Geometrías ...")
     enc = "open_options=['ENCODING=ISO-8859-1']"
     for capa, nom in [("ent", "g_ent"), ("mun", "g_mun"), ("a", "g_a"), ("ar", "g_ar")]:
-        con.sql(f"CREATE TEMP TABLE {nom} AS SELECT CVEGEO AS k, geom FROM st_read('{mg / (cve_ent + capa)}.shp', {enc})")
+        con.sql(
+            f"CREATE TEMP TABLE {nom} AS SELECT CVEGEO AS k, geom FROM st_read('{mg / (cve_ent + capa)}.shp', {enc})"
+        )
 
     area = f"round(ST_Area(ST_Transform(geom, '{CRS_NATIVO}', '{CRS_AREAS}')) / 1e6, 3)"
     wgs = f"ST_Transform(geom, '{CRS_NATIVO}', 'EPSG:4326')"
@@ -127,20 +155,20 @@ def construir(cve_ent: str = "15", datos: Path = DATOS, destino: Path | None = N
         SELECT k.ENTIDAD || k.MUN AS cvegeo, k.ENTIDAD AS cve_ent, k.MUN AS cve_mun, k.NOM_MUN, {cm},
                m.ANALF, m.SBASC, m.OVSDE, m.OVSEE, m.OVSAE, m.OVPT, m.VHAC, m."PL_5000", m.PO2SM,
                m.IM_2020, m.GM_2020, m.IMN_2020,
-               g.geom AS geom, {area.replace('geom', 'g.geom')} AS area_km2
+               g.geom AS geom, {area.replace("geom", "g.geom")} AS area_km2
         FROM iter k
         LEFT JOIN (SELECT CVE_MUN, ANALF, SBASC, OVSDE, OVSEE, OVSAE, OVPT, VHAC, "PL_5000", PO2SM,
                           IM_2020, GM_2020, IMN_2020 FROM imm_df) m ON m.CVE_MUN = k.ENTIDAD || k.MUN
         LEFT JOIN g_mun g ON g.k = k.ENTIDAD || k.MUN
         WHERE k.LOC = '0000' AND k.MUN <> '000'
     """)
-    con.sql(f"ALTER TABLE municipio ADD COLUMN geom_wgs84 GEOMETRY")
+    con.sql("ALTER TABLE municipio ADD COLUMN geom_wgs84 GEOMETRY")
     con.sql(f"UPDATE municipio SET geom_wgs84 = {wgs}")
 
     con.sql(f"""
         CREATE TABLE entidad AS
         SELECT k.ENTIDAD AS cvegeo, 'Estado de México' AS NOM_ENT, k.POBTOT, k.VIVPAR_HAB, k.VIVTOT,
-               g.geom AS geom, {area.replace('geom', 'g.geom')} AS area_km2
+               g.geom AS geom, {area.replace("geom", "g.geom")} AS area_km2
         FROM iter k
         LEFT JOIN g_ent g ON g.k = k.ENTIDAD
         WHERE k.MUN = '000' AND k.LOC = '0000'
@@ -206,7 +234,9 @@ def construir(cve_ent: str = "15", datos: Path = DATOS, destino: Path | None = N
             FROM read_csv('{den}', all_varchar=true, header=true)
             GROUP BY ALL
         """)
-        con.sql(f"CREATE TABLE scian AS SELECT scian, nombre FROM read_csv('{datos / 'scian.csv'}', all_varchar=true, header=true)")
+        con.sql(
+            f"CREATE TABLE scian AS SELECT scian, nombre FROM read_csv('{datos / 'scian.csv'}', all_varchar=true, header=true)"
+        )
         con.sql(f"CREATE TABLE denue_edicion AS SELECT '{_edicion()}' AS edicion")
 
     # ---------- escribir el archivo final ----------

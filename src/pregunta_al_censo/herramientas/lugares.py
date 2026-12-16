@@ -7,11 +7,22 @@ from ..esquema import TABLAS_VISIBLES
 from .sql_seguro import EjecutorSeguro
 
 ALIAS = {
-    "neza": "nezahualcoyotl", "ciudad nezahualcoyotl": "nezahualcoyotl", "ecatepec": "ecatepec de morelos",
-    "naucalpan": "naucalpan de juarez", "tlalnepantla": "tlalnepantla de baz", "cuautitlan izcalli": "cuautitlan izcalli",
-    "chalco": "chalco", "texcoco": "texcoco", "atizapan": "atizapan de zaragoza", "huixquilucan": "huixquilucan",
-    "coacalco": "coacalco de berriozabal", "valle de chalco": "valle de chalco solidaridad", "tecamac": "tecamac",
-    "ixtapaluca": "ixtapaluca", "zumpango": "zumpango", "toluca de lerdo": "toluca",
+    "neza": "nezahualcoyotl",
+    "ciudad nezahualcoyotl": "nezahualcoyotl",
+    "ecatepec": "ecatepec de morelos",
+    "naucalpan": "naucalpan de juarez",
+    "tlalnepantla": "tlalnepantla de baz",
+    "cuautitlan izcalli": "cuautitlan izcalli",
+    "chalco": "chalco",
+    "texcoco": "texcoco",
+    "atizapan": "atizapan de zaragoza",
+    "huixquilucan": "huixquilucan",
+    "coacalco": "coacalco de berriozabal",
+    "valle de chalco": "valle de chalco solidaridad",
+    "tecamac": "tecamac",
+    "ixtapaluca": "ixtapaluca",
+    "zumpango": "zumpango",
+    "toluca de lerdo": "toluca",
 }
 
 
@@ -53,5 +64,10 @@ def describir_tabla(ej: EjecutorSeguro, tabla: str, n_filas: int = 3) -> dict:
     # no se devuelven las 290 columnas de ejemplo: las 12 primeras no geométricas
     muestra_cols = ", ".join(f'"{c[0]}"' for c in base[:12])
     r = ej.consultar(f"SELECT {muestra_cols} FROM {tabla} LIMIT {n_filas}")
-    return {"tabla": tabla, "descripcion": TABLAS_VISIBLES[tabla], "n_columnas": len(cols), "columnas": descripcion,
-            "ejemplo": r.como_dicts()}
+    return {
+        "tabla": tabla,
+        "descripcion": TABLAS_VISIBLES[tabla],
+        "n_columnas": len(cols),
+        "columnas": descripcion,
+        "ejemplo": r.como_dicts(),
+    }

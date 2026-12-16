@@ -18,7 +18,7 @@ def _leer_diccionario_inegi(ruta: Path) -> dict[str, dict]:
     filas = list(csv.reader(open(ruta, encoding="utf-8-sig", newline="")))
     inicio = next(i for i, f in enumerate(filas) if f and f[0].strip().startswith("Núm"))
     out: dict[str, dict] = {}
-    for f in filas[inicio + 1:]:
+    for f in filas[inicio + 1 :]:
         if len(f) < 5 or not f[0].strip().isdigit():
             continue
         mnem = f[3].strip()
@@ -52,14 +52,21 @@ def generar_variables(csvd: Path, crudo: Path, salida: Path = SALIDA_VARIABLES) 
             mnem = alias.get(mnem, mnem)
             if mnem in CLAVES or mnem in ("CVE_ENT", "CVE_MUN", "CVE_AGEB", "ENT", "POB_TOT", "POB_TOTAL"):
                 continue
-            clave = mnem if mnem not in variables or variables[mnem]["fuente"].startswith("CONAPO") else f"{mnem}__conapo"
+            clave = (
+                mnem if mnem not in variables or variables[mnem]["fuente"].startswith("CONAPO") else f"{mnem}__conapo"
+            )
             if clave in variables:
                 variables[clave]["niveles"] = sorted(set(variables[clave]["niveles"]) | {nivel})
                 if nivel == "ageb":
                     variables[clave]["descripcion_ageb"] = desc
                 continue
-            variables[clave] = {"indicador": desc, "descripcion": desc, "rango": "", "fuente": "CONAPO, Índice de marginación 2020",
-                                "niveles": [nivel]}
+            variables[clave] = {
+                "indicador": desc,
+                "descripcion": desc,
+                "rango": "",
+                "fuente": "CONAPO, Índice de marginación 2020",
+                "niveles": [nivel],
+            }
     salida.write_text(
         "# Generado por `pregunta-al-censo catalogo` desde los diccionarios oficiales. No editar a mano.\n"
         + yaml.safe_dump(variables, allow_unicode=True, sort_keys=True, width=120),

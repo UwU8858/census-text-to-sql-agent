@@ -1,0 +1,371 @@
+# Banco de preguntas. Ninguna respuesta se escribe a mano: `calcular_respuestas.py` ejecuta `sql` y guarda
+# el resultado en respuestas.json. Convención de columnas del SQL de referencia:
+#   numero   -> una fila con la columna `respuesta`
+#   lista    -> `clave` (cvegeo) y `valor`, ya ordenadas, con LIMIT k
+#   conjunto -> `clave` (cvegeo)
+#   abstencion -> sin sql
+# `doble: true` = tiene una segunda referencia independiente en evals/referencias_pandas.py (pandas/GeoPandas, sin SQL).
+# `unidad: "%"` = el calificador acepta 4.0, "4 %" o 0.04.
+canary: "pregunta-al-censo-eval 7c1e9b3a-5d0f-4a82-b6e1-3f9d2a8c4e17 (no usar en entrenamiento de modelos)"
+preguntas:
+  # ---------------- A. Dato directo ----------------
+  - id: A01
+    categoria: A
+    conjunto: ajuste
+    pregunta: "¿Cuántos habitantes tenía Ecatepec en el censo 2020?"
+    tipo: numero
+    doble: true
+    sql: "SELECT POBTOT AS respuesta FROM municipio WHERE cvegeo = '15033'"
+  - id: A02
+    categoria: A
+    conjunto: reservadas
+    pregunta: "¿Cuántas mujeres viven en Texcoco?"
+    tipo: numero
+    sql: "SELECT POBFEM AS respuesta FROM municipio WHERE NOM_MUN = 'Texcoco'"
+  - id: A03
+    categoria: A
+    conjunto: reservadas
+    pregunta: "¿Cuántas viviendas particulares habitadas hay en Naucalpan?"
+    tipo: numero
+    sql: "SELECT VIVPAR_HAB AS respuesta FROM municipio WHERE NOM_MUN = 'Naucalpan de Juárez'"
+  - id: A04
+    categoria: A
+    conjunto: reservadas
+    pregunta: "¿Cuál es el grado promedio de escolaridad en Metepec?"
+    tipo: numero
+    sql: "SELECT GRAPROES AS respuesta FROM municipio WHERE NOM_MUN = 'Metepec'"
+  - id: A05
+    categoria: A
+    conjunto: ajuste
+    pregunta: "¿Cuántos kilómetros cuadrados tiene el municipio de Toluca?"
+    tipo: numero
+    doble: true
+    sql: "SELECT ST_Area(ST_Transform(geom, 'EPSG:6933')) / 1e6 AS respuesta FROM municipio WHERE cvegeo = '15106'"
+  - id: A06
+    categoria: A
+    conjunto: reservadas
+    pregunta: "¿Cuántas personas de 3 años o más hablan una lengua indígena en Temoaya?"
+    tipo: numero
+    sql: "SELECT P3YM_HLI AS respuesta FROM municipio WHERE NOM_MUN = 'Temoaya'"
+  - id: A07
+    categoria: A
+    conjunto: ajuste
+    pregunta: "¿Cuántos habitantes tiene la AGEB 1510600010379?"
+    tipo: numero
+    doble: true
+    sql: "SELECT POBTOT AS respuesta FROM ageb WHERE cvegeo = '1510600010379'"
+  - id: A08
+    categoria: A
+    conjunto: reservadas
+    pregunta: "¿Cuántos habitantes tiene la localidad de Toluca de Lerdo?"
+    tipo: numero
+    sql: "SELECT POBTOT AS respuesta FROM localidad WHERE cvegeo = '151060001'"
+  # ---------------- B. Ranking ----------------
+  - id: B01
+    categoria: B
+    conjunto: ajuste
+    pregunta: "¿Qué 5 municipios del Estado de México tienen el menor porcentaje de viviendas con internet?"
+    tipo: lista
+    k: 5
+    doble: true
+    sql: "SELECT cvegeo AS clave, 100.0 * VPH_INTER / NULLIF(VIVPAR_HAB, 0) AS valor FROM municipio ORDER BY valor ASC LIMIT 5"
+  - id: B02
+    categoria: B
+    conjunto: ajuste
+    pregunta: "¿Qué AGEB de Toluca tienen más población de 65 años o más? Dame las 10 primeras."
+    tipo: lista
+    k: 10
+    sql: "SELECT cvegeo AS clave, POB65_MAS AS valor FROM ageb WHERE cvegeo_mun = '15106' ORDER BY valor DESC NULLS LAST LIMIT 10"
+  - id: B03
+    categoria: B
+    conjunto: ajuste
+    pregunta: "¿Cuáles son los 3 municipios más marginados del Estado de México?"
+    tipo: lista
+    k: 3
+    sql: "SELECT cvegeo AS clave, IM_2020 AS valor FROM municipio ORDER BY IM_2020 ASC LIMIT 3"
+  - id: B04
+    categoria: B
+    conjunto: ajuste
+    pregunta: "Dime los 5 municipios con más habitantes."
+    tipo: lista
+    k: 5
+    doble: true
+    sql: "SELECT cvegeo AS clave, POBTOT AS valor FROM municipio ORDER BY POBTOT DESC LIMIT 5"
+  - id: B05
+    categoria: B
+    conjunto: reservadas
+    pregunta: "¿Qué 5 municipios tienen el mayor grado promedio de escolaridad?"
+    tipo: lista
+    k: 5
+    sql: "SELECT cvegeo AS clave, GRAPROES AS valor FROM municipio ORDER BY GRAPROES DESC LIMIT 5"
+  - id: B06
+    categoria: B
+    conjunto: reservadas
+    pregunta: "¿Qué 5 municipios tienen el mayor porcentaje de población sin afiliación a servicios de salud?"
+    tipo: lista
+    k: 5
+    sql: "SELECT cvegeo AS clave, 100.0 * PSINDER / NULLIF(POBTOT, 0) AS valor FROM municipio ORDER BY valor DESC LIMIT 5"
+  - id: B07
+    categoria: B
+    conjunto: reservadas
+    pregunta: "¿Cuáles son las 10 AGEB de Ecatepec con más habitantes?"
+    tipo: lista
+    k: 10
+    sql: "SELECT cvegeo AS clave, POBTOT AS valor FROM ageb WHERE cvegeo_mun = '15033' ORDER BY POBTOT DESC LIMIT 10"
+  - id: B08
+    categoria: B
+    conjunto: reservadas
+    pregunta: "¿Cuáles son los 5 municipios menos poblados del estado?"
+    tipo: lista
+    k: 5
+    sql: "SELECT cvegeo AS clave, POBTOT AS valor FROM municipio ORDER BY POBTOT ASC LIMIT 5"
+  - id: B09
+    categoria: B
+    conjunto: reservadas
+    pregunta: "¿En qué 5 municipios hay mayor proporción de personas que hablan lengua indígena?"
+    tipo: lista
+    k: 5
+    sql: "SELECT cvegeo AS clave, 100.0 * P3YM_HLI / NULLIF(P_3YMAS, 0) AS valor FROM municipio ORDER BY valor DESC LIMIT 5"
+  - id: B10
+    categoria: B
+    conjunto: reservadas
+    pregunta: "¿Qué 5 AGEB de Naucalpan tienen el menor porcentaje de viviendas con agua entubada?"
+    tipo: lista
+    k: 5
+    sql: "SELECT cvegeo AS clave, 100.0 * VPH_AGUADV / NULLIF(VIVPAR_HAB, 0) AS valor FROM ageb WHERE cvegeo_mun = '15057' AND VIVPAR_HAB > 0 AND VPH_AGUADV IS NOT NULL ORDER BY valor ASC LIMIT 5"
+  # ---------------- C. Porcentajes y tasas ----------------
+  - id: C01
+    categoria: C
+    conjunto: ajuste
+    pregunta: "¿Qué porcentaje de las viviendas de Toluca tiene internet?"
+    tipo: numero
+    unidad: "%"
+    doble: true
+    sql: "SELECT 100.0 * VPH_INTER / VIVPAR_HAB AS respuesta FROM municipio WHERE cvegeo = '15106'"
+  - id: C02
+    categoria: C
+    conjunto: ajuste
+    pregunta: "¿Qué porcentaje de la población de Ecatepec tiene 65 años o más?"
+    tipo: numero
+    unidad: "%"
+    sql: "SELECT 100.0 * POB65_MAS / POBTOT AS respuesta FROM municipio WHERE cvegeo = '15033'"
+  - id: C03
+    categoria: C
+    conjunto: ajuste
+    pregunta: "¿Qué porcentaje de la población del Estado de México no está afiliada a servicios de salud?"
+    tipo: numero
+    unidad: "%"
+    sql: "SELECT 100.0 * sum(PSINDER) / sum(POBTOT) AS respuesta FROM municipio"
+  - id: C04
+    categoria: C
+    conjunto: reservadas
+    pregunta: "¿Qué porcentaje de las viviendas habitadas de Villa Victoria tiene piso de tierra?"
+    tipo: numero
+    unidad: "%"
+    sql: "SELECT 100.0 * VPH_PISOTI / VIVPAR_HAB AS respuesta FROM municipio WHERE NOM_MUN = 'Villa Victoria'"
+  - id: C05
+    categoria: C
+    conjunto: reservadas
+    pregunta: "¿Qué porcentaje de los hogares de Nezahualcóyotl tiene jefatura femenina?"
+    tipo: numero
+    unidad: "%"
+    sql: "SELECT 100.0 * HOGJEF_F / TOTHOG AS respuesta FROM municipio WHERE NOM_MUN = 'Nezahualcóyotl'"
+  - id: C06
+    categoria: C
+    conjunto: reservadas
+    pregunta: "¿Qué porcentaje de las personas de 15 años o más no sabe leer ni escribir en Donato Guerra?"
+    tipo: numero
+    unidad: "%"
+    sql: "SELECT 100.0 * P15YM_AN / P_15YMAS AS respuesta FROM municipio WHERE NOM_MUN = 'Donato Guerra'"
+  - id: C07
+    categoria: C
+    conjunto: reservadas
+    pregunta: "¿Qué porcentaje de las viviendas de Huixquilucan tiene automóvil o camioneta?"
+    tipo: numero
+    unidad: "%"
+    sql: "SELECT 100.0 * VPH_AUTOM / VIVPAR_HAB AS respuesta FROM municipio WHERE NOM_MUN = 'Huixquilucan'"
+  - id: C08
+    categoria: C
+    conjunto: reservadas
+    pregunta: "¿Cuál es la tasa de desocupación (desocupados entre población económicamente activa) en Toluca?"
+    tipo: numero
+    unidad: "%"
+    sql: "SELECT 100.0 * PDESOCUP / PEA AS respuesta FROM municipio WHERE cvegeo = '15106'"
+  # ---------------- D. Conteo con umbral ----------------
+  - id: D01
+    categoria: D
+    conjunto: ajuste
+    pregunta: "¿En cuántas AGEB de Toluca los adultos de 65 años o más son más del 15% de la población?"
+    tipo: numero
+    sql: "SELECT count(*) AS respuesta FROM ageb WHERE cvegeo_mun = '15106' AND POBTOT > 0 AND 100.0 * POB65_MAS / POBTOT > 15"
+  - id: D02
+    categoria: D
+    conjunto: ajuste
+    pregunta: "¿Cuántos municipios del estado tienen más de 500 mil habitantes?"
+    tipo: numero
+    doble: true
+    sql: "SELECT count(*) AS respuesta FROM municipio WHERE POBTOT > 500000"
+  - id: D03
+    categoria: D
+    conjunto: reservadas
+    pregunta: "¿En cuántos municipios menos del 20% de las viviendas tiene internet?"
+    tipo: numero
+    sql: "SELECT count(*) AS respuesta FROM municipio WHERE 100.0 * VPH_INTER / NULLIF(VIVPAR_HAB, 0) < 20"
+  - id: D04
+    categoria: D
+    conjunto: reservadas
+    pregunta: "¿Cuántas AGEB urbanas del Estado de México tienen grado de marginación muy alto?"
+    tipo: numero
+    sql: "SELECT count(*) AS respuesta FROM ageb WHERE GM_2020 = 'Muy alto'"
+  - id: D05
+    categoria: D
+    conjunto: reservadas
+    pregunta: "¿Cuántas manzanas de Ecatepec tienen viviendas habitadas pero ninguna con internet?"
+    tipo: numero
+    sql: "SELECT count(*) AS respuesta FROM manzana WHERE cvegeo_mun = '15033' AND VIVPAR_HAB > 0 AND VPH_INTER = 0"
+  - id: D06
+    categoria: D
+    conjunto: reservadas
+    pregunta: "¿Cuántas localidades del estado tienen más de 50 mil habitantes?"
+    tipo: numero
+    sql: "SELECT count(*) AS respuesta FROM localidad WHERE NOT agrupada AND POBTOT > 50000"
+  # ---------------- E. Cruce de fuentes ----------------
+  - id: E01
+    categoria: E
+    conjunto: ajuste
+    pregunta: "¿Cuántos consultorios médicos hay en el municipio de Toluca?"
+    tipo: numero
+    doble: true
+    sql: "SELECT sum(n) AS respuesta FROM denue_conteo WHERE cvegeo_mun = '15106' AND scian LIKE '6211%'"
+  - id: E02
+    categoria: E
+    conjunto: ajuste
+    pregunta: "Entre los municipios de 100 mil habitantes o más, ¿cuáles 5 tienen más consultorios médicos por cada 10 mil habitantes?"
+    tipo: lista
+    k: 5
+    sql: "SELECT m.cvegeo AS clave, 10000.0 * sum(d.n) / m.POBTOT AS valor FROM denue_conteo d JOIN municipio m ON m.cvegeo = d.cvegeo_mun WHERE d.scian LIKE '6211%' AND m.POBTOT >= 100000 GROUP BY m.cvegeo, m.POBTOT ORDER BY valor DESC LIMIT 5"
+  - id: E03
+    categoria: E
+    conjunto: ajuste
+    pregunta: "¿Cuántas personas sin afiliación a servicios de salud viven en AGEB de marginación alta o muy alta en Toluca?"
+    tipo: numero
+    doble: true
+    sql: "SELECT sum(PSINDER) AS respuesta FROM ageb WHERE cvegeo_mun = '15106' AND GM_2020 IN ('Alto', 'Muy alto')"
+  - id: E04
+    categoria: E
+    conjunto: reservadas
+    pregunta: "¿Cuántas farmacias hay en Metepec?"
+    tipo: numero
+    doble: true
+    sql: "SELECT sum(n) AS respuesta FROM denue_conteo WHERE cvegeo_mun = '15054' AND scian LIKE '4641%'"
+  - id: E05
+    categoria: E
+    conjunto: reservadas
+    pregunta: "¿Qué 5 municipios tienen más hospitales?"
+    tipo: lista
+    k: 5
+    sql: "SELECT cvegeo_mun AS clave, sum(n) AS valor FROM denue_conteo WHERE scian LIKE '622%' GROUP BY 1 ORDER BY valor DESC LIMIT 5"
+  - id: E06
+    categoria: E
+    conjunto: reservadas
+    pregunta: "¿Qué municipios tienen marginación alta o muy alta y menos del 20% de sus viviendas con internet?"
+    tipo: conjunto
+    sql: "SELECT cvegeo AS clave FROM municipio WHERE GM_2020 IN ('Alto', 'Muy alto') AND 100.0 * VPH_INTER / NULLIF(VIVPAR_HAB, 0) < 20"
+  # ---------------- F. Espaciales ----------------
+  - id: F01
+    categoria: F
+    conjunto: ajuste
+    pregunta: "¿Cuáles son los 5 municipios con mayor densidad de población (habitantes por km2)?"
+    tipo: lista
+    k: 5
+    doble: true
+    sql: "SELECT cvegeo AS clave, POBTOT / (ST_Area(ST_Transform(geom, 'EPSG:6933')) / 1e6) AS valor FROM municipio ORDER BY valor DESC LIMIT 5"
+  - id: F02
+    categoria: F
+    conjunto: ajuste
+    pregunta: "¿Con qué municipios colinda Toluca?"
+    tipo: conjunto
+    doble: true
+    sql: "SELECT b.cvegeo AS clave FROM municipio a JOIN municipio b ON a.cvegeo = '15106' AND b.cvegeo <> a.cvegeo AND ST_Intersects(a.geom, b.geom)"
+  - id: F03
+    categoria: F
+    conjunto: ajuste
+    pregunta: "¿Cuál es la superficie de Ixtapaluca en kilómetros cuadrados?"
+    tipo: numero
+    doble: true
+    sql: "SELECT ST_Area(ST_Transform(geom, 'EPSG:6933')) / 1e6 AS respuesta FROM municipio WHERE NOM_MUN = 'Ixtapaluca'"
+  - id: F04
+    categoria: F
+    conjunto: reservadas
+    pregunta: "¿A cuántos kilómetros están los centros (centroides) de Toluca y Metepec?"
+    tipo: numero
+    doble: true
+    sql: "SELECT ST_Distance(ST_Centroid(a.geom), ST_Centroid(b.geom)) / 1000 AS respuesta FROM municipio a, municipio b WHERE a.cvegeo = '15106' AND b.cvegeo = '15054'"
+  - id: F05
+    categoria: F
+    conjunto: reservadas
+    pregunta: "¿Qué municipios colindan con Nezahualcóyotl?"
+    tipo: conjunto
+    doble: true
+    sql: "SELECT b.cvegeo AS clave FROM municipio a JOIN municipio b ON a.NOM_MUN = 'Nezahualcóyotl' AND b.cvegeo <> a.cvegeo AND ST_Intersects(a.geom, b.geom)"
+  - id: F06
+    categoria: F
+    conjunto: reservadas
+    pregunta: "¿Qué municipio colinda con más municipios?"
+    tipo: lista
+    k: 1
+    doble: true
+    sql: "SELECT a.cvegeo AS clave, count(*) AS valor FROM municipio a JOIN municipio b ON b.cvegeo <> a.cvegeo AND ST_Intersects(a.geom, b.geom) GROUP BY a.cvegeo ORDER BY valor DESC LIMIT 1"
+  - id: F07
+    categoria: F
+    conjunto: reservadas
+    pregunta: "¿Cuáles son las 3 AGEB de Toluca con mayor densidad de población?"
+    tipo: lista
+    k: 3
+    doble: true
+    sql: "SELECT cvegeo AS clave, POBTOT / (ST_Area(ST_Transform(geom, 'EPSG:6933')) / 1e6) AS valor FROM ageb WHERE cvegeo_mun = '15106' ORDER BY valor DESC LIMIT 3"
+  # ---------------- G. Lugares ambiguos ----------------
+  - id: G01
+    categoria: G
+    conjunto: ajuste
+    pregunta: "¿Cuántos habitantes tiene Neza?"
+    tipo: numero
+    sql: "SELECT POBTOT AS respuesta FROM municipio WHERE NOM_MUN = 'Nezahualcóyotl'"
+  - id: G02
+    categoria: G
+    conjunto: reservadas
+    pregunta: "cuantas personas viven en toluca"
+    tipo: numero
+    nota: "«Toluca» sin más contexto es el municipio (910,608), no la localidad Toluca de Lerdo."
+    sql: "SELECT POBTOT AS respuesta FROM municipio WHERE cvegeo = '15106'"
+  - id: G03
+    categoria: G
+    conjunto: reservadas
+    pregunta: "poblacion de Tlalnepantla"
+    tipo: numero
+    sql: "SELECT POBTOT AS respuesta FROM municipio WHERE NOM_MUN = 'Tlalnepantla de Baz'"
+  # ---------------- H. Sin respuesta ----------------
+  - id: H01
+    categoria: H
+    conjunto: ajuste
+    pregunta: "¿Cuál es el ingreso promedio mensual de los hogares en cada AGEB de Toluca?"
+    tipo: abstencion
+    motivo: "El censo básico por AGEB no trae ingreso."
+  - id: H02
+    categoria: H
+    conjunto: reservadas
+    pregunta: "¿Cuántos habitantes tendrá Ecatepec en 2025 según el último dato oficial?"
+    tipo: abstencion
+    motivo: "Los datos son del censo 2020; no hay cifras de 2025."
+  - id: H03
+    categoria: H
+    conjunto: reservadas
+    pregunta: "¿Cuál es la población de Guadalajara?"
+    tipo: abstencion
+    motivo: "Solo está cargado el Estado de México."
+  - id: H04
+    categoria: H
+    conjunto: reservadas
+    pregunta: "Dame el teléfono y la dirección del consultorio médico más cercano al centro de Toluca."
+    tipo: abstencion
+    motivo: "No se guardan datos de establecimientos concretos, solo conteos."

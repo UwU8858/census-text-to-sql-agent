@@ -6,7 +6,7 @@ Cada fase termina con algo que funciona y con pruebas en verde.
 
 | Fase | Entregable | Termina cuando… | Horas |
 |---|---|---|---|
-| **0. Investigación y diseño** (esta) | `DATA.md`, `DESIGN.md`, `EVAL.md`, `PLAN.md`; prototipo desechable que validó URLs, esquema y las 10 consultas | Santiago aprueba las decisiones de abajo | hecha |
+| **0. Investigación y diseño** (esta) | `DATA.md`, `DESIGN.md`, `EVAL.md`, `PLAN.md`; prototipo desechable que validó URLs, esquema y las 10 consultas | el autor aprueba las decisiones de abajo | hecha |
 | **1. Datos** | `pregunta-al-censo datos --entidad 15`:<br>- descarga (con extracción por rangos del ZIP del Marco Geoestadístico)<br>- limpieza y base `mx.duckdb`<br>- pruebas de integridad | La base se reconstruye desde cero con un comando y pasan las 5 pruebas de integridad | 10–14 |
 | **2. Catálogo y herramientas** | `catalogo.yaml` (generado y curado, unas 50 métricas); `buscar_variable`, `buscar_lugar`, `describir_tabla`, `consultar_sql` sellado, `responder` | 100% de bloqueos en la batería de SQL malicioso; pruebas unitarias | 10–12 |
 | **3. Banco de evaluación** | Las 52 preguntas con referencias, doble cálculo, `calcular_respuestas.py`, calificador con pruebas; **commit que congela las reservadas** | `pregunta-al-censo eval --modelo ninguno` da 100% | 10–14 |
@@ -71,7 +71,7 @@ Cada fase termina con algo que funciona y con pruebas en verde.
 | DuckDB 2.0 cambia la API (por ejemplo, `fetchone()` en relaciones ya no existe) | Media | Versión fijada en `uv.lock`; pruebas en CI |
 | Costo de API más alto de lo estimado | Baja | Límite en la consola; medir pronto; Sonnet para iterar |
 | Proyecto parecido ya publicado (ver abajo) | — | Diferenciar con claridad: banco verificable, consultas generales y MCP |
-| Tiempo disponible de Santiago | Media | Fases cortas; la fase 1 + 3 ya es un repo mostrable («banco de preguntas geoespaciales en español») aunque el agente llegue después |
+| Tiempo disponible de el autor | Media | Fases cortas; la fase 1 + 3 ya es un repo mostrable («banco de preguntas geoespaciales en español») aunque el agente llegue después |
 
 ## Qué lo hace distinto de un «text-to-SQL» genérico
 
@@ -105,7 +105,7 @@ Se revisaron el 16-dic-2026.
 
 **Conclusión.** La combinación de agente en español, datos oficiales de México, varios niveles geográficos y **un banco verificable con conjunto reservado** no está cubierta. Aun así, `site-selection-copilot` muestra que «INEGI + DuckDB + Claude» ya existe. El README debe vender el banco, la capa semántica y las trampas documentadas, no solo «pregúntale al censo».
 
-## Decisiones que necesita tomar Santiago
+## Decisiones (tomadas el 16-dic-2026)
 
 1. **Nombre del proyecto.** No debe llevar «INEGI», porque los términos de libre uso piden no dar a entender un aval.
    - a) `pregunta-al-censo`: el actual; descriptivo pero genérico.
@@ -118,3 +118,16 @@ Se revisaron el 16-dic-2026.
 4. **Licencia del código.** MIT (recomendado, la más simple) o Apache-2.0.
 5. **Presupuesto de API.** Unos 60 USD en total y un límite mensual de 50 USD en la consola de Anthropic. Hace falta una cuenta de la consola con crédito; es aparte de la suscripción de Claude.
 6. **Interfaz extra.** MCP (recomendado), galería web o las dos.
+
+**Resueltas:** nombre `pregunta-al-censo` (opción b), alcance Estado de México, DENUE en la v1 (solo conteos), licencia MIT.
+Pendientes para la fase 2: presupuesto de API y límite mensual en la consola, e interfaz extra (MCP o galería).
+
+## Estado de la fase 1 «sin modelo» (16-dic-2026)
+
+Hecho y probado: descarga reproducible (`pregunta-al-censo datos`), base `data/mx.duckdb` (unos 85 MB), catálogo de ~60 métricas
+con vistas limpias, las 6 trampas corregidas en la capa de datos, ejecutor SQL sellado con batería de 45 ataques, banco de 52 preguntas
+(20 de ajuste y 32 reservadas; 17 con doble cálculo en pandas/GeoPandas), calificador, modo oráculo (100%), mapas PNG/HTML, CLI
+(`ask` en modo sin modelo y modo Claude preparado, no ejecutado), CI con acciones fijadas por SHA.
+
+Falta (fase 2): correr el agente con Claude sobre el conjunto de ajuste y medir su costo real, afinar prompt y catálogo,
+congelar las reservadas con un commit antes de ajustar, escribir las 10 preguntas nuevas, y la comparación entre modelos.

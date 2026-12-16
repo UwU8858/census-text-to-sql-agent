@@ -7,7 +7,10 @@ import duckdb
 
 def verificar(con: duckdb.DuckDBPyConnection, esperados_municipios: int = 125) -> list[tuple[str, bool, str]]:
     """Devuelve una lista de (nombre, ok, detalle)."""
-    q = lambda s: con.sql(s).fetchall()[0]
+
+    def q(s: str):
+        return con.sql(s).fetchall()[0]
+
     res: list[tuple[str, bool, str]] = []
 
     (n,) = q("SELECT count(*) FROM municipio")
@@ -25,14 +28,25 @@ def verificar(con: duckdb.DuckDBPyConnection, esperados_municipios: int = 125) -
         SELECT max(abs(l.s - m.POBTOT) * 100.0 / m.POBTOT) FROM municipio m
         JOIN (SELECT cvegeo_mun, sum(POBTOT) s FROM localidad GROUP BY 1) l ON l.cvegeo_mun = m.cvegeo
     """)
-    res.append(("Población municipal ~ suma de sus localidades (diferencia < 3%)", (peor or 0) < 3, f"diferencia máxima {peor:.2f}%"))
+    res.append(
+        (
+            "Población municipal ~ suma de sus localidades (diferencia < 3%)",
+            (peor or 0) < 3,
+            f"diferencia máxima {peor:.2f}%",
+        )
+    )
 
     (excede,) = q("""
         SELECT count(*) FROM municipio m JOIN (SELECT cvegeo_mun, sum(POBTOT) s FROM ageb GROUP BY 1) a
         ON a.cvegeo_mun = m.cvegeo WHERE a.s > m.POBTOT
     """)
-    res.append(("Suma de AGEB urbanas <= población del municipio (el resto es población rural)", excede == 0,
-                f"{excede} municipios donde la suma excede el total"))
+    res.append(
+        (
+            "Suma de AGEB urbanas <= población del municipio (el resto es población rural)",
+            excede == 0,
+            f"{excede} municipios donde la suma excede el total",
+        )
+    )
 
     (tot,) = q("SELECT sum(POBTOT) FROM municipio")
     (est,) = q("SELECT POBTOT FROM entidad")
@@ -44,11 +58,23 @@ def verificar(con: duckdb.DuckDBPyConnection, esperados_municipios: int = 125) -
     res.append(("Área total en EPSG:6933 coincide con la de la entidad (<0.1%)", err < 0.001, f"error {err:.5%}"))
 
     (ceros_falsos,) = q("SELECT count(*) FROM manzana WHERE POBTOT IS NOT NULL AND POB65_MAS IS NULL")
-    res.append(("Los datos protegidos (*) quedaron en NULL, no en 0", ceros_falsos > 0, f"{ceros_falsos} manzanas con POB65_MAS protegido"))
+    res.append(
+        (
+            "Los datos protegidos (*) quedaron en NULL, no en 0",
+            ceros_falsos > 0,
+            f"{ceros_falsos} manzanas con POB65_MAS protegido",
+        )
+    )
 
     tablas = {r[0] for r in con.sql("SHOW TABLES").fetchall()}
     if "denue_conteo" in tablas:
         cols = {r[0].lower() for r in con.sql("DESCRIBE denue_conteo").fetchall()}
         prohibidas = {"nom_estab", "raz_social", "telefono", "correoelec", "www", "latitud", "longitud", "nombre"}
-        res.append(("DENUE solo trae conteos (sin nombres, teléfonos ni coordenadas)", not (cols & prohibidas), str(sorted(cols))))
+        res.append(
+            (
+                "DENUE solo trae conteos (sin nombres, teléfonos ni coordenadas)",
+                not (cols & prohibidas),
+                str(sorted(cols)),
+            )
+        )
     return res

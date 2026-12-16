@@ -1,0 +1,55 @@
+from __future__ import annotations
+
+import pytest
+
+from pregunta_al_censo import cli
+
+
+def test_ask_modo_sin_modelo_es_un_stub_que_lo_dice(db_sintetica, capsys):
+    code = cli.main(["--db", str(db_sintetica), "ask", "una pregunta libre cualquiera"])
+    out = capsys.readouterr().out
+    assert code == 2 and "Modo sin modelo" in out and "claude-opus-5-5" in out
+
+
+def test_ask_modo_claude_sin_credencial_no_llama_a_nada(db_sintetica, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    with pytest.raises(SystemExit) as e:
+        cli.main(["--db", str(db_sintetica), "ask", "hola", "--modelo", "claude-opus-5-5"])
+    assert "ANTHROPIC_API_KEY" in str(e.value)
+
+
+def test_ask_abstencion_del_banco(db_sintetica, capsys):
+    code = cli.main(["--db", str(db_sintetica), "ask", "¿Cuál es la población de Guadalajara?"])
+    assert code == 0 and "Sin respuesta" in capsys.readouterr().out
+
+
+def test_sql_rechazado(db_sintetica, capsys):
+    assert cli.main(["--db", str(db_sintetica), "sql", "DROP TABLE municipio"]) == 1
+    assert "Rechazado" in capsys.readouterr().out
+
+
+def test_sql_ok(db_sintetica, capsys):
+    assert cli.main(["--db", str(db_sintetica), "sql", "SELECT count(*) AS n FROM municipio"]) == 0
+    assert "3" in capsys.readouterr().out
+
+
+def test_mapa(db_sintetica, tmp_path, capsys):
+    out = tmp_path / "m.png"
+    assert (
+        cli.main(
+            ["--db", str(db_sintetica), "mapa", "SELECT cvegeo, POBTOT AS pct FROM municipio", "--salida", str(out)]
+        )
+        == 0
+    )
+    assert out.exists()
+
+
+def test_eval_con_modelo_aun_no_disponible(db_sintetica):
+    with pytest.raises(SystemExit):
+        cli.main(["--db", str(db_sintetica), "eval", "--modelo", "claude-sonnet-5-5"])
+
+
+def test_sin_base_da_mensaje_claro(tmp_path):
+    with pytest.raises(SystemExit) as e:
+        cli.main(["--db", str(tmp_path / "no.duckdb"), "sql", "SELECT 1"])
+    assert "pregunta-al-censo datos" in str(e.value)

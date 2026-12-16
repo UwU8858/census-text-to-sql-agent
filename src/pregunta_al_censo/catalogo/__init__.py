@@ -13,19 +13,36 @@ AQUI = Path(__file__).resolve().parent
 
 # Categorías del DENUE que se exponen como métricas por zona (prefijos SCIAN).
 DENUE_CATEGORIAS = {
-    "consultorios_medicos": ("6211", "Consultorios médicos del sector privado (SCIAN 6211)", ["consultorios", "doctores", "médicos"]),
+    "consultorios_medicos": (
+        "6211",
+        "Consultorios médicos del sector privado (SCIAN 6211)",
+        ["consultorios", "doctores", "médicos"],
+    ),
     "farmacias": ("4641", "Farmacias y comercio de productos farmacéuticos (SCIAN 4641)", ["farmacia", "boticas"]),
-    "escuelas_basicas": ("6111", "Escuelas de educación básica y media superior (SCIAN 6111)", ["escuelas", "primarias", "secundarias"]),
+    "escuelas_basicas": (
+        "6111",
+        "Escuelas de educación básica y media superior (SCIAN 6111)",
+        ["escuelas", "primarias", "secundarias"],
+    ),
     "hospitales": ("622", "Hospitales (SCIAN 622)", ["hospital", "clínicas"]),
-    "restaurantes": ("7225", "Restaurantes y servicios de preparación de alimentos (SCIAN 7225)", ["restaurantes", "fondas", "comida"]),
-    "tiendas_abarrotes": ("4611", "Abarrotes, alimentos y bebidas (SCIAN 4611)", ["tienditas", "abarrotes", "misceláneas"]),
+    "restaurantes": (
+        "7225",
+        "Restaurantes y servicios de preparación de alimentos (SCIAN 7225)",
+        ["restaurantes", "fondas", "comida"],
+    ),
+    "tiendas_abarrotes": (
+        "4611",
+        "Abarrotes, alimentos y bebidas (SCIAN 4611)",
+        ["tienditas", "abarrotes", "misceláneas"],
+    ),
 }
 NIVELES = ("municipio", "localidad", "ageb", "manzana")
 
 
 def normalizar(t: str) -> str:
     t = unicodedata.normalize("NFD", t.lower())
-    return re.sub(r"[^a-z0-9ñ ]+", " ", "".join(c for c in t if unicodedata.category(c) != "Mn")).strip()
+    t = re.sub(r"[^a-z0-9ñ ]+", " ", "".join(c for c in t if unicodedata.category(c) != "Mn"))
+    return re.sub(r"\s+", " ", t).strip()
 
 
 @lru_cache(maxsize=1)
@@ -43,12 +60,30 @@ def cargar_variables() -> dict:
 
 def metricas() -> list[dict]:
     base = list(cargar_metricas()["metricas"])
-    for k, (prefijo, desc, sin) in DENUE_CATEGORIAS.items():
-        base.append({"id": k, "nombre": f"Establecimientos: {desc}", "sinonimos": sin, "niveles": ["municipio", "ageb"],
-                     "unidad": "establecimientos", "formula": k, "nota": "DENUE 11/2026, conteo por zona.", "fuente_tabla": "denue_conteo"})
-        base.append({"id": f"{k}_por_10k", "nombre": f"{desc}: por cada 10 mil habitantes", "sinonimos": sin,
-                     "niveles": ["municipio", "ageb"], "unidad": "por 10 mil hab.",
-                     "formula": f"10000.0 * {k} / NULLIF(POBTOT, 0)", "fuente_tabla": "denue_conteo"})
+    for k, (_prefijo, desc, sin) in DENUE_CATEGORIAS.items():
+        base.append(
+            {
+                "id": k,
+                "nombre": f"Establecimientos: {desc}",
+                "sinonimos": sin,
+                "niveles": ["municipio", "ageb"],
+                "unidad": "establecimientos",
+                "formula": k,
+                "nota": "DENUE 11/2026, conteo por zona.",
+                "fuente_tabla": "denue_conteo",
+            }
+        )
+        base.append(
+            {
+                "id": f"{k}_por_10k",
+                "nombre": f"{desc}: por cada 10 mil habitantes",
+                "sinonimos": sin,
+                "niveles": ["municipio", "ageb"],
+                "unidad": "por 10 mil hab.",
+                "formula": f"10000.0 * {k} / NULLIF(POBTOT, 0)",
+                "fuente_tabla": "denue_conteo",
+            }
+        )
     return base
 
 
@@ -91,7 +126,9 @@ def crear_vistas(con) -> list[str]:
         join = ""
         if usa_denue:
             llave = "cvegeo_mun" if nivel == "municipio" else "cvegeo_ageb"
-            aggs = ", ".join(f"sum(n) FILTER (WHERE scian LIKE '{p}%') AS {k}" for k, (p, _, _) in DENUE_CATEGORIAS.items())
+            aggs = ", ".join(
+                f"sum(n) FILTER (WHERE scian LIKE '{p}%') AS {k}" for k, (p, _, _) in DENUE_CATEGORIAS.items()
+            )
             join = f"LEFT JOIN (SELECT {llave} AS k, {aggs} FROM denue_conteo GROUP BY 1) d ON d.k = t.cvegeo"
         con.sql(f"CREATE OR REPLACE VIEW {vista_nombre(nivel)} AS SELECT {', '.join(sel)} FROM {nivel} t {join}")
         creadas.append(vista_nombre(nivel))
@@ -100,9 +137,11 @@ def crear_vistas(con) -> list[str]:
 
 def _calificar(formula: str, cols: set[str]) -> str:
     """Antepone ``t.`` a los nombres de columna para evitar choques con la tabla de DENUE."""
+
     def sub(m):
         w = m.group(0)
         return f"t.{w}" if w in cols else w
+
     return re.sub(r"\b[A-Za-z_][A-Za-z_0-9]*\b", sub, formula)
 
 
@@ -121,7 +160,18 @@ def buscar(texto: str, n: int = 10) -> list[dict]:
         hay = normalizar(f"{mnem} {v['indicador']}")
         pts = sum(2 if p in hay.split() else (1 if p in hay else 0) for p in palabras)
         if pts:
-            candidatos.append((pts, {"tipo": "variable", "id": mnem, "nombre": v["indicador"], "descripcion": v["descripcion"][:300],
-                                     "niveles": v["niveles"], "fuente": v["fuente"]}))
+            candidatos.append(
+                (
+                    pts,
+                    {
+                        "tipo": "variable",
+                        "id": mnem,
+                        "nombre": v["indicador"],
+                        "descripcion": v["descripcion"][:300],
+                        "niveles": v["niveles"],
+                        "fuente": v["fuente"],
+                    },
+                )
+            )
     candidatos.sort(key=lambda x: -x[0])
     return [c for _, c in candidatos[:n]]

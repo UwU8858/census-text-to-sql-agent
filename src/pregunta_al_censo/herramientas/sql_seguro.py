@@ -42,9 +42,27 @@ _FUNCION_PROHIBIDA = re.compile(
     re.IGNORECASE,
 )
 _TIPOS_PROHIBIDOS = (
-    exp.Insert, exp.Update, exp.Delete, exp.Create, exp.Drop, exp.Alter, exp.Command, exp.Copy,
-    exp.Attach, exp.Detach, exp.Pragma, exp.Set, exp.Use, exp.Merge, exp.Transaction, exp.Commit,
-    exp.Rollback, exp.Describe, exp.Show, exp.TruncateTable, exp.Analyze,
+    exp.Insert,
+    exp.Update,
+    exp.Delete,
+    exp.Create,
+    exp.Drop,
+    exp.Alter,
+    exp.Command,
+    exp.Copy,
+    exp.Attach,
+    exp.Detach,
+    exp.Pragma,
+    exp.Set,
+    exp.Use,
+    exp.Merge,
+    exp.Transaction,
+    exp.Commit,
+    exp.Rollback,
+    exp.Describe,
+    exp.Show,
+    exp.TruncateTable,
+    exp.Analyze,
 )
 
 
@@ -103,15 +121,40 @@ def envolver_limite(sql: str, limite: int = LIMITE_POR_OMISION) -> str:
     return f"SELECT * FROM ({sql.rstrip().rstrip(';')}) AS _r LIMIT {limite}"
 
 
+_SELLADAS: dict[str, duckdb.DuckDBPyConnection] = {}
+
+
 def conectar_sellado(ruta_db: str | Path, memoria: str = "2GB", hilos: int = 2) -> duckdb.DuckDBPyConnection:
-    """Capa 2. Conexión de solo lectura, sin red ni archivos y con la configuración bloqueada."""
+    """Capa 2. Conexión de solo lectura, sin red ni archivos y con la configuración bloqueada.
+
+    DuckDB bloquea la configuración de toda la instancia, pero ``geometry_always_xy`` es de cada sesión: por eso
+    se reutiliza la conexión ya sellada de esta base en este proceso (una por base).
+    """
+    clave = str(Path(ruta_db).resolve())
+    previa = _SELLADAS.get(clave)
+    if previa is not None:
+        try:
+            previa.sql("SELECT 1").fetchall()
+            return previa
+        except duckdb.Error:
+            _SELLADAS.pop(clave, None)
     con = duckdb.connect(str(ruta_db), read_only=True)
-    con.sql("LOAD spatial")  # antes de cerrar el acceso externo
-    con.sql("SET geometry_always_xy = true")
-    con.sql(f"SET memory_limit = '{memoria}'")
-    con.sql(f"SET threads = {hilos}")
-    con.sql("SET enable_external_access = false")
-    con.sql("SET lock_configuration = true")  # al final: después nadie puede cambiar nada
+    ajustes = [
+        "LOAD spatial",  # antes de cerrar el acceso externo
+        "SET geometry_always_xy = true",
+        f"SET memory_limit = '{memoria}'",
+        f"SET threads = {hilos}",
+        "SET enable_external_access = false",
+        "SET lock_configuration = true",  # al final: después nadie puede cambiar nada
+    ]
+    for a_ in ajustes:
+        try:
+            con.sql(a_)
+        except duckdb.Error as e:
+            # Otra conexión del mismo proceso ya selló esta base (la configuración es de la instancia): está igual de sellada.
+            if "locked" not in str(e) and "already" not in str(e).lower():
+                raise
+    _SELLADAS[clave] = con
     return con
 
 
@@ -124,14 +167,19 @@ class Resultado:
     sql_ejecutado: str = ""
 
     def como_dicts(self) -> list[dict]:
-        return [dict(zip(self.columnas, f)) for f in self.filas]
+        return [dict(zip(self.columnas, f, strict=False)) for f in self.filas]
 
 
 class EjecutorSeguro:
     """Ejecuta una consulta a la vez, con las dos capas y límites de tiempo."""
 
-    def __init__(self, ruta_db: str | Path | None = None, con: duckdb.DuckDBPyConnection | None = None,
-                 tiempo_max_s: float = TIEMPO_MAX_S, tablas_extra: set[str] | None = None):
+    def __init__(
+        self,
+        ruta_db: str | Path | None = None,
+        con: duckdb.DuckDBPyConnection | None = None,
+        tiempo_max_s: float = TIEMPO_MAX_S,
+        tablas_extra: set[str] | None = None,
+    ):
         self.con = con or conectar_sellado(ruta_db)
         self.tiempo_max_s = tiempo_max_s
         self.tablas = _tablas_permitidas(tablas_extra)

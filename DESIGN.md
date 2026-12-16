@@ -114,10 +114,10 @@ Hay dos capas independientes. Cualquiera de las dos basta sola, y las dos se pru
 
 ```python
 con = duckdb.connect("data/mx.duckdb", read_only=True)
-con.sql("LOAD spatial")                       # antes de cerrar el acceso externo
-con.sql("SET geometry_always_xy = true")      # orden lon/lat explícito en ST_Transform
-con.sql("SET enable_external_access = false") # sin archivos ni red
-con.sql("SET lock_configuration = true")      # al final: después nadie puede cambiar nada
+con.sql("LOAD spatial")  # antes de cerrar el acceso externo
+con.sql("SET geometry_always_xy = true")  # orden lon/lat explícito en ST_Transform
+con.sql("SET enable_external_access = false")  # sin archivos ni red
+con.sql("SET lock_configuration = true")  # al final: después nadie puede cambiar nada
 ```
 
 El orden importa: cualquier `SET` posterior a `lock_configuration` falla (comprobado).

@@ -38,7 +38,9 @@ class MapaGenerado:
     aviso: str = ""
 
 
-def _geodataframe(ej: EjecutorSeguro, claves: list[str], valores: dict[str, float | None], nivel: str) -> gpd.GeoDataFrame:
+def _geodataframe(
+    ej: EjecutorSeguro, claves: list[str], valores: dict[str, float | None], nivel: str
+) -> gpd.GeoDataFrame:
     lista = ",".join(f"'{c}'" for c in claves)
     # ST_SimplifyPreserveTopology (~20 m en grados) mantiene el HTML por debajo de unos pocos MB
     r = ej.consultar(
@@ -82,13 +84,16 @@ def _avisos(columna: str, gdf: gpd.GeoDataFrame) -> str:
     c = columna.lower()
     esconteo = not any(k in c for k in ("pct", "porcentaje", "tasa", "por_", "densidad", "prom", "indice", "razon"))
     if esconteo and gdf["valor"].dropna().gt(1).any():
-        return ("El valor parece un conteo absoluto: las zonas grandes siempre salen más oscuras. "
-                "Considera mapear una tasa (por ejemplo, por cada 10 mil habitantes).")
+        return (
+            "El valor parece un conteo absoluto: las zonas grandes siempre salen más oscuras. "
+            "Considera mapear una tasa (por ejemplo, por cada 10 mil habitantes)."
+        )
     return ""
 
 
-def hacer_mapa_png(ej: EjecutorSeguro, sql: str, titulo: str, salida: str | Path, tablas: set[str] | None = None,
-                   clases: int = 5) -> MapaGenerado:
+def hacer_mapa_png(
+    ej: EjecutorSeguro, sql: str, titulo: str, salida: str | Path, tablas: set[str] | None = None, clases: int = 5
+) -> MapaGenerado:
     gdf, nivel, columna = preparar(ej, sql)
     salida = Path(salida)
     salida.parent.mkdir(parents=True, exist_ok=True)
@@ -116,7 +121,16 @@ def hacer_mapa_png(ej: EjecutorSeguro, sql: str, titulo: str, salida: str | Path
     if not sin.empty:
         handles.append(Patch(facecolor=GRIS))
         etiquetas.append("Dato protegido o sin dato")
-    ax.legend(handles, etiquetas, loc="center left", bbox_to_anchor=(1.0, 0.5), title=columna, fontsize=8, title_fontsize=9, frameon=False)
+    ax.legend(
+        handles,
+        etiquetas,
+        loc="center left",
+        bbox_to_anchor=(1.0, 0.5),
+        title=columna,
+        fontsize=8,
+        title_fontsize=9,
+        frameon=False,
+    )
     ax.set_axis_off()
     ax.set_title(titulo, fontsize=12, loc="left")
     fuente = linea_fuentes(tablas or {nivel})
@@ -126,7 +140,9 @@ def hacer_mapa_png(ej: EjecutorSeguro, sql: str, titulo: str, salida: str | Path
     return MapaGenerado(salida, len(gdf), len(sin), nivel, _avisos(columna, gdf))
 
 
-def hacer_mapa_html(ej: EjecutorSeguro, sql: str, titulo: str, salida: str | Path, tablas: set[str] | None = None) -> MapaGenerado:
+def hacer_mapa_html(
+    ej: EjecutorSeguro, sql: str, titulo: str, salida: str | Path, tablas: set[str] | None = None
+) -> MapaGenerado:
     import folium
 
     gdf, nivel, columna = preparar(ej, sql)
@@ -136,19 +152,37 @@ def hacer_mapa_html(ej: EjecutorSeguro, sql: str, titulo: str, salida: str | Pat
     m = folium.Map(location=[(b[1] + b[3]) / 2, (b[0] + b[2]) / 2], zoom_start=9, tiles="OpenStreetMap")
     con = gdf[gdf["valor"].notna()]
     if not con.empty:
-        folium.Choropleth(geo_data=con.to_json(), data=con, columns=["cvegeo", "valor"], key_on="feature.properties.cvegeo",
-                          fill_color="YlGnBu", fill_opacity=0.8, line_opacity=0.3, legend_name=columna, nan_fill_color=GRIS).add_to(m)
+        folium.Choropleth(
+            geo_data=con.to_json(),
+            data=con,
+            columns=["cvegeo", "valor"],
+            key_on="feature.properties.cvegeo",
+            fill_color="YlGnBu",
+            fill_opacity=0.8,
+            line_opacity=0.3,
+            legend_name=columna,
+            nan_fill_color=GRIS,
+        ).add_to(m)
     sin = gdf[gdf["valor"].isna()]
     if not sin.empty:
-        folium.GeoJson(sin.to_json(), style_function=lambda _: {"fillColor": GRIS, "color": "white", "weight": 0.3, "fillOpacity": 0.8},
-                       tooltip="Dato protegido o sin dato").add_to(m)
-    folium.GeoJson(gdf.to_json(), style_function=lambda _: {"fillOpacity": 0, "weight": 0},
-                   tooltip=folium.GeoJsonTooltip(fields=["cvegeo", "valor"])).add_to(m)
+        folium.GeoJson(
+            sin.to_json(),
+            style_function=lambda _: {"fillColor": GRIS, "color": "white", "weight": 0.3, "fillOpacity": 0.8},
+            tooltip="Dato protegido o sin dato",
+        ).add_to(m)
+    folium.GeoJson(
+        gdf.to_json(),
+        style_function=lambda _: {"fillOpacity": 0, "weight": 0},
+        tooltip=folium.GeoJsonTooltip(fields=["cvegeo", "valor"]),
+    ).add_to(m)
     fuente = linea_fuentes(tablas or {nivel})
-    m.get_root().html.add_child(folium.Element(
-        f'<div style="position:fixed;top:8px;left:50px;z-index:9999;background:white;padding:4px 8px;font:13px sans-serif">'
-        f"<b>{titulo}</b></div>"
-        f'<div style="position:fixed;bottom:4px;left:50px;z-index:9999;background:white;padding:2px 6px;font:10px sans-serif;max-width:80%">{fuente}</div>'))
+    m.get_root().html.add_child(
+        folium.Element(
+            f'<div style="position:fixed;top:8px;left:50px;z-index:9999;background:white;padding:4px 8px;font:13px sans-serif">'
+            f"<b>{titulo}</b></div>"
+            f'<div style="position:fixed;bottom:4px;left:50px;z-index:9999;background:white;padding:2px 6px;font:10px sans-serif;max-width:80%">{fuente}</div>'
+        )
+    )
     m.save(str(salida))
     return MapaGenerado(salida, len(gdf), len(sin), nivel, _avisos(columna, gdf))
 
