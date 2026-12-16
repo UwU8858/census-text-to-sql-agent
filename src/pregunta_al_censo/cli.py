@@ -217,9 +217,20 @@ def _eval_claude_cli(args, ruta: Path) -> int:
         sys.exit("Con tu propia IA solo se corren las preguntas de ajuste. Las reservadas exigen --final.")
     modelo = args.modelo.split(":", 1)[1] if ":" in args.modelo else "sonnet"
     ejecutor = ejecutor_falso(ruta) if args.falso else ejecutor_real
-    etiqueta = f"claude-cli-{modelo}" + ("-falso" if args.falso else "")
+    etiqueta = f"claude-cli-{modelo}" + ("-falso" if args.falso else "") + (f"-solo-{args.solo}" if args.solo else "")
+    preguntas = None
+    if args.solo:
+        from .evaluacion.banco import cargar_preguntas
+
+        preguntas = [p for p in cargar_preguntas() if p["id"] == args.solo]
+        if not preguntas:
+            sys.exit(f"No existe la pregunta {args.solo} en el banco.")
+        if preguntas[0]["conjunto"] != "ajuste" and not args.final:
+            sys.exit("Las preguntas reservadas exigen --final.")
     try:
-        ev = evaluar(agente_claude_cli(ruta, modelo, ejecutor), args.conjunto, ruta, etiqueta, args.final)
+        ev = evaluar(
+            agente_claude_cli(ruta, modelo, ejecutor), args.conjunto, ruta, etiqueta, args.final, preguntas=preguntas
+        )
     except ClaudeNoDisponible as e:
         print(f"claude -p no está disponible: {e}")
         return 3
@@ -289,6 +300,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument(
         "--falso", action="store_true", help="con claude-cli: ejecutor falso (CI, sin llamar a ningún modelo)"
     )
+    s.add_argument("--solo", metavar="ID", help="corre solo una pregunta del banco (por ejemplo F02)")
     s.add_argument("--final", action="store_true")
     s.add_argument("--guardar", action="store_true")
     s.add_argument("--recalcular", action="store_true", help="recalcula evals/respuestas.json")

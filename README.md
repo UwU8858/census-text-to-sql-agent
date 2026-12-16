@@ -5,7 +5,11 @@ Ask questions in Spanish about Mexican open data (INEGI census 2020, CONAPO marg
 [MCP](https://modelcontextprotocol.io) server plus a Claude Code plugin that runs on your machine, and the AI that
 reasons is the one you already use (Claude Code, Claude Desktop, any MCP client).
 
-![A session: question, three tool calls, answer and map](docs/demo.gif)
+![A real session, condensed: question, six tool calls (one failed query, corrected), answer and map](docs/demo.gif)
+
+<sub>Built from a real run of `claude -p --model sonnet` with this MCP server (2026-12-16, 7 turns, 11 s); the raw
+event stream, with paths shortened, is in [`docs/demo-corrida-real.json`](docs/demo-corrida-real.json). The animation
+only adds typing and pauses; the calls, the error and the answer are the model's.</sub>
 
 Scope of v1: the State of Mexico (125 municipalities, 4,465 urban AGEBs, 136,907 blocks). Everything is computed by the
 sealed SQL tool over a local DuckDB file (~83 MB); the model never invents a figure it did not query.
@@ -50,10 +54,14 @@ Without uv, run `pregunta-al-censo configurar desktop` after `pip install`: it p
 
 ### First run: the data
 
-The first question triggers a one-time download and build, with a notice of the size: about **680 MB** of official
-sources (DENUE is ~610 MB and is reduced to counts), 10 to 25 minutes. When it finishes the raw sources are deleted and
-only the database stays (~**83 MB**) in your user data folder (`platformdirs`; override with `PREGUNTA_AL_CENSO_DATOS`).
-`estado_datos` shows progress; `preparar_datos` starts it by hand. Maps are saved next to the database (`mapas/`).
+The first question triggers a one-time download of the **ready-made database** (`mx.duckdb`, about **83 MB**, a
+release attachment), checked against a SHA-256 that ships with the package. It takes a minute or two and ends in your
+user data folder (`platformdirs`; override with `PREGUNTA_AL_CENSO_DATOS`). If that download fails (offline, release
+missing, checksum mismatch) it falls back to building the database from the official sources: about **680 MB**
+(DENUE is ~610 MB and is reduced to counts), 10 to 25 minutes, and the raw files are deleted afterwards.
+`pregunta-al-censo datos --desde-fuentes` forces the from-sources path. `estado_datos` shows progress;
+`preparar_datos` starts it by hand. Maps are saved next to the database (`mapas/`).
+The database is a derived work of INEGI and CONAPO data: see [ATTRIBUTION.md](ATTRIBUTION.md) for the licenses.
 
 ### MCP tools
 
@@ -98,7 +106,9 @@ reference queries (used by CI). The 32 held-out questions refuse to run without 
 `claude -p --model sonnet`, 2026-12-16, database fingerprint `e1d325ec884b`: **19/20 = 95.0%** (Wilson 95% CI 76.4% to
 99.1%); every query executed, the one abstention question was answered correctly, no false abstentions. The single miss
 (F02, Toluca's neighbours) used the right table (`municipio_vecino`) but its structured answer did not match the
-reference set; the raw answer was not stored in that run (the harness now keeps it). The "table correct" metric (36.8%) is
+reference set. Re-running only F02 once with the updated harness (`eval --solo F02`) passed (9 of 9 neighbours; report
+in `evals/resultados/`). That makes 20/20 only if you count a single re-run of the failed question, so the honest
+headline stays 19/20 from one pass, and F02 is flaky rather than fixed. The "table correct" metric (36.8%) is
 low because the model queries the clean `*_metricas` views while the references use base tables: it is not an error.
 This is the tuning set, so it is a smoke test, not a headline number; the 32 held-out questions have **not** been run.
 Report: `evals/resultados/`.
@@ -114,7 +124,7 @@ the test suite never calls the API. It is not the main path and has not been run
 
 ```bash
 pip install -e ".[dev]"
-pregunta-al-censo datos --entidad 15      # build the database from the official sources (add --limpiar to delete raw files)
+pregunta-al-censo datos --entidad 15      # get the database (ready-made; add --desde-fuentes to build from the official sources); --limpiar deletes raw files
 pregunta-al-censo verificar               # integrity checks
 pregunta-al-censo eval --modelo ninguno   # oracle mode: runs the reference queries, must print 100%
 pregunta-al-censo sql "SELECT NOM_MUN, POBTOT FROM municipio ORDER BY POBTOT DESC LIMIT 5"

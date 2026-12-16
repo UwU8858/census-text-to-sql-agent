@@ -16,7 +16,9 @@ SHA = hashlib.sha256(CONTENIDO).hexdigest()
 
 
 def _fuentes(sha: str = SHA) -> dict:
-    return {"base_prearmada": {"url": "https://ejemplo.invalid/mx.duckdb", "sha256": sha, "tamano_bytes": len(CONTENIDO)}}
+    return {
+        "base_prearmada": {"url": "https://ejemplo.invalid/mx.duckdb", "sha256": sha, "tamano_bytes": len(CONTENIDO)}
+    }
 
 
 def _abrir_falso(contenido: bytes = CONTENIDO):
@@ -57,7 +59,9 @@ def test_respaldo_desde_fuentes_si_la_descarga_falla(tmp_path, monkeypatch):
     llamadas = []
     monkeypatch.setattr(base_prearmada, "obtener_base", lambda *a, **k: (_ for _ in ()).throw(BaseNoDisponible("x")))
     monkeypatch.setattr(paquete_datos, "descargar_todo", lambda *a, **k: llamadas.append("descargar"))
-    monkeypatch.setattr("pregunta_al_censo.datos.construir_base.construir", lambda *a, **k: llamadas.append("construir"))
+    monkeypatch.setattr(
+        "pregunta_al_censo.datos.construir_base.construir", lambda *a, **k: llamadas.append("construir")
+    )
     with pytest.raises(Exception):  # noqa: B017 - la base falsa no existe: basta ver que se intentó armar desde fuentes
         paquete_datos.preparar_todo("15", tmp_path, log=lambda *a: None)
     assert llamadas[:2] == ["descargar", "construir"]
