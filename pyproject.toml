@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pregunta-al-censo"
-version = "0.1.0"
+version = "0.2.0"
 description = "MCP server + Claude Code plugin: Spanish-language geospatial Q&A over Mexican open data (INEGI census, CONAPO), with your own AI and a verified benchmark"
 readme = "README.md"
 license = { text = "MIT" }
