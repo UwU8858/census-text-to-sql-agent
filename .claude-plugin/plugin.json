@@ -1,10 +1,10 @@
 {
   "name": "pregunta-al-censo",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Ask questions in Spanish about Mexican open data (INEGI census 2020, CONAPO marginalization, DENUE counts) for the State of Mexico, with your own Claude: sealed read-only SQL, maps and cited sources.",
   "author": { "name": "Santiago Guardado Cabral" },
-  "homepage": "https://github.com/UwU8858/pregunta-al-censo",
-  "repository": "https://github.com/UwU8858/pregunta-al-censo",
+  "homepage": "https://github.com/UwU8858/census-text-to-sql-agent",
+  "repository": "https://github.com/UwU8858/census-text-to-sql-agent",
   "license": "MIT",
   "keywords": ["mcp", "inegi", "censo", "mexico", "duckdb", "geospatial"]
 }

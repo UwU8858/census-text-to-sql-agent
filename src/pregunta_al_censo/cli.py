@@ -11,7 +11,7 @@ from . import __version__
 from .catalogo import normalizar
 from .datos.descarga import DATOS
 
-REPO_GIT = "git+https://github.com/UwU8858/pregunta-al-censo"
+REPO_GIT = "git+https://github.com/UwU8858/census-text-to-sql-agent"
 MENSAJE_SIN_FUENTES = (
     "No se encontraron las fuentes crudas del INEGI ({ruta}/iter_dic.csv).\n"
     "El comando `catalogo` regenera el catálogo y las vistas a partir de esas fuentes. "

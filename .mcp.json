@@ -2,7 +2,7 @@
   "mcpServers": {
     "censo": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/UwU8858/pregunta-al-censo@v0.2.1", "pregunta-al-censo", "mcp"]
+      "args": ["--from", "git+https://github.com/UwU8858/census-text-to-sql-agent@v0.2.2", "pregunta-al-censo", "mcp"]
     }
   }
 }

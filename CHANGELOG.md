@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- El repositorio pasó a llamarse `census-text-to-sql-agent`; URLs actualizadas. Paquete, comando, servidor MCP (`censo`) y plugin conservan su nombre. Sin cambios en los datos (la base sigue siendo el adjunto v0.2.0).
+
 ## 0.2.1
 
 - `catalogo` sin las fuentes crudas ya no truena: explica que regenera desde las fuentes y que se use `datos --desde-fuentes`.

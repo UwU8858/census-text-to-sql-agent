@@ -5,7 +5,7 @@
   "plugins": [
     {
       "name": "pregunta-al-censo",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "source": "./",
       "description": "Spanish-language Q&A over Mexican open data (INEGI census, CONAPO) with your own Claude: MCP server, sealed SQL, maps, cited sources."
     }

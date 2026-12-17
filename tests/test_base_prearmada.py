@@ -81,7 +81,7 @@ def test_la_huella_del_paquete_es_hex_valido():
     cfg = base_prearmada.cargar_fuentes()["base_prearmada"]
     assert len(cfg["sha256"]) == 64 and int(cfg["sha256"], 16) >= 0
     assert cfg["url"].endswith(f"/{cfg['datos_version']}/mx.duckdb")
-    assert cfg["datos_version"] == "v0.2.0"  # la base no cambió en 0.2.1
+    assert cfg["datos_version"] == "v0.2.0"  # la base no cambió en 0.2.2
 
 
 def test_dist_release_coincide_con_la_huella_del_paquete():
