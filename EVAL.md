@@ -90,11 +90,11 @@ Se armó una base de prueba de Edomex el 16-dic-2026 y se corrieron los 10 ejemp
 **Pregunta:** «¿Qué 5 municipios del Estado de México tienen el menor porcentaje de viviendas con internet?»
 
 ```sql
-SELECT NOM_MUN, round(100.0 * VPH_INTER / NULLIF(VIVPAR_HAB, 0), 1) AS pct_internet
+SELECT NOM_MUN, round(100.0 * VPH_INTER / NULLIF(VIVPARH_CV, 0), 1) AS pct_internet
 FROM municipio ORDER BY pct_internet ASC LIMIT 5;
 ```
 
-**Prototipo:** Ixtapan del Oro 4.0%, Villa de Allende 5.0%, San José del Rincón 6.5%, Villa Victoria 7.1%, Donato Guerra 8.6%.
+**Prototipo:** Ixtapan del Oro 3.8%, Villa de Allende 4.9%, San José del Rincón 6.5%, Villa Victoria 6.9%, Donato Guerra 8.6% (recalculado el 22-dic-2026 sobre VIVPARH_CV).
 
 **Califica:** lista ordenada.
 

@@ -34,10 +34,11 @@ reglas:
     texto: >-
       «Toluca» puede ser el municipio (cvegeo 15106) o la localidad Toluca de Lerdo. Si la pregunta no
       dice «localidad» ni «ciudad», usa el municipio y dilo. «Neza» es Nezahualcóyotl (15058).
-  - id: razones_mayores_a_100
+  - id: denominador_vph
     texto: >-
-      En AGEB y manzanas, el INEGI ajusta los conteos por confidencialidad: un porcentaje calculado
-      como VPH_X / VIVPAR_HAB puede pasar de 100 en unas pocas zonas. No lo «corrijas»; menciónalo si aparece.
+      Los porcentajes de características de la vivienda (columnas VPH_*) se calculan sobre VIVPARH_CV
+      (viviendas particulares habitadas con características), como las define el INEGI; no sobre VIVPAR_HAB,
+      que sirve para contar viviendas habitadas.
   - id: suma_localidades
     texto: >-
       La población de un municipio es `municipio.POBTOT`. La suma de sus localidades puede diferir un poco
@@ -81,18 +82,18 @@ metricas:
   - {id: pct_viviendas_deshabitadas, nombre: Porcentaje de viviendas particulares deshabitadas, sinonimos: [casas vacías, abandonadas], formula: "100.0 * VIVPAR_DES / NULLIF(VIVTOT, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%", nota: "Denominador: VIVTOT (todas las viviendas)."}
   - {id: promedio_ocupantes_por_vivienda, nombre: Promedio de ocupantes por vivienda, sinonimos: [personas por casa, tamaño del hogar], formula: PROM_OCUP, niveles: [municipio, localidad, ageb, manzana], unidad: personas}
   - {id: pct_hogares_jefatura_femenina, nombre: Porcentaje de hogares con jefatura femenina, sinonimos: [mujeres jefas de hogar], formula: "100.0 * HOGJEF_F / NULLIF(TOTHOG, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
-  - {id: pct_viviendas_internet, nombre: Porcentaje de viviendas particulares habitadas con internet, sinonimos: [viviendas con internet, hogares conectados, acceso a internet en casa], formula: "100.0 * VPH_INTER / NULLIF(VIVPAR_HAB, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%", nota: "Denominador: VIVPAR_HAB. Conteo absoluto: VPH_INTER."}
-  - {id: pct_viviendas_computadora, nombre: Porcentaje de viviendas con computadora, laptop o tablet, sinonimos: [hogares con computadora], formula: "100.0 * VPH_PC / NULLIF(VIVPAR_HAB, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
-  - {id: pct_viviendas_celular, nombre: Porcentaje de viviendas con teléfono celular, sinonimos: [hogares con celular], formula: "100.0 * VPH_CEL / NULLIF(VIVPAR_HAB, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
-  - {id: pct_viviendas_auto, nombre: Porcentaje de viviendas con automóvil o camioneta, sinonimos: [hogares con coche, vehículo propio], formula: "100.0 * VPH_AUTOM / NULLIF(VIVPAR_HAB, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
-  - {id: pct_viviendas_agua_entubada, nombre: Porcentaje de viviendas con agua entubada dentro de la vivienda o el terreno, sinonimos: [agua potable, servicio de agua], formula: "100.0 * VPH_AGUADV / NULLIF(VIVPAR_HAB, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
-  - {id: pct_viviendas_drenaje, nombre: Porcentaje de viviendas con drenaje, sinonimos: [alcantarillado], formula: "100.0 * VPH_DRENAJ / NULLIF(VIVPAR_HAB, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
-  - {id: pct_viviendas_electricidad, nombre: Porcentaje de viviendas con energía eléctrica, sinonimos: [luz eléctrica], formula: "100.0 * VPH_C_ELEC / NULLIF(VIVPAR_HAB, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
-  - {id: pct_viviendas_piso_tierra, nombre: Porcentaje de viviendas con piso de tierra, sinonimos: [casas con piso de tierra], formula: "100.0 * VPH_PISOTI / NULLIF(VIVPAR_HAB, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
-  - {id: pct_viviendas_un_cuarto, nombre: Porcentaje de viviendas de un solo cuarto, sinonimos: [casas de un cuarto], formula: "100.0 * VPH_1CUART / NULLIF(VIVPAR_HAB, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
-  - {id: pct_viviendas_lavadora, nombre: Porcentaje de viviendas con lavadora, sinonimos: [hogares con lavadora], formula: "100.0 * VPH_LAVAD / NULLIF(VIVPAR_HAB, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
-  - {id: pct_viviendas_refrigerador, nombre: Porcentaje de viviendas con refrigerador, sinonimos: [hogares con refri], formula: "100.0 * VPH_REFRI / NULLIF(VIVPAR_HAB, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
-  - {id: pct_viviendas_sin_tic, nombre: Porcentaje de viviendas sin tecnologías de la información y comunicación, sinonimos: [hogares desconectados], formula: "100.0 * VPH_SINTIC / NULLIF(VIVPAR_HAB, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
+  - {id: pct_viviendas_internet, nombre: Porcentaje de viviendas particulares habitadas con internet, sinonimos: [viviendas con internet, hogares conectados, acceso a internet en casa], formula: "100.0 * VPH_INTER / NULLIF(VIVPARH_CV, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%", nota: "Denominador: VIVPARH_CV (viviendas particulares habitadas con características). Conteo absoluto: VPH_INTER."}
+  - {id: pct_viviendas_computadora, nombre: Porcentaje de viviendas con computadora, laptop o tablet, sinonimos: [hogares con computadora], formula: "100.0 * VPH_PC / NULLIF(VIVPARH_CV, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
+  - {id: pct_viviendas_celular, nombre: Porcentaje de viviendas con teléfono celular, sinonimos: [hogares con celular], formula: "100.0 * VPH_CEL / NULLIF(VIVPARH_CV, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
+  - {id: pct_viviendas_auto, nombre: Porcentaje de viviendas con automóvil o camioneta, sinonimos: [hogares con coche, vehículo propio], formula: "100.0 * VPH_AUTOM / NULLIF(VIVPARH_CV, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
+  - {id: pct_viviendas_agua_entubada, nombre: Porcentaje de viviendas con agua entubada dentro de la vivienda o el terreno, sinonimos: [agua potable, servicio de agua], formula: "100.0 * VPH_AGUADV / NULLIF(VIVPARH_CV, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
+  - {id: pct_viviendas_drenaje, nombre: Porcentaje de viviendas con drenaje, sinonimos: [alcantarillado], formula: "100.0 * VPH_DRENAJ / NULLIF(VIVPARH_CV, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
+  - {id: pct_viviendas_electricidad, nombre: Porcentaje de viviendas con energía eléctrica, sinonimos: [luz eléctrica], formula: "100.0 * VPH_C_ELEC / NULLIF(VIVPARH_CV, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
+  - {id: pct_viviendas_piso_tierra, nombre: Porcentaje de viviendas con piso de tierra, sinonimos: [casas con piso de tierra], formula: "100.0 * VPH_PISOTI / NULLIF(VIVPARH_CV, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
+  - {id: pct_viviendas_un_cuarto, nombre: Porcentaje de viviendas de un solo cuarto, sinonimos: [casas de un cuarto], formula: "100.0 * VPH_1CUART / NULLIF(VIVPARH_CV, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
+  - {id: pct_viviendas_lavadora, nombre: Porcentaje de viviendas con lavadora, sinonimos: [hogares con lavadora], formula: "100.0 * VPH_LAVAD / NULLIF(VIVPARH_CV, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
+  - {id: pct_viviendas_refrigerador, nombre: Porcentaje de viviendas con refrigerador, sinonimos: [hogares con refri], formula: "100.0 * VPH_REFRI / NULLIF(VIVPARH_CV, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
+  - {id: pct_viviendas_sin_tic, nombre: Porcentaje de viviendas sin tecnologías de la información y comunicación, sinonimos: [hogares desconectados], formula: "100.0 * VPH_SINTIC / NULLIF(VIVPARH_CV, 0)", niveles: [municipio, localidad, ageb, manzana], unidad: "%"}
   # ---- espacial ----
   - {id: area_km2, nombre: Área en km2, sinonimos: [superficie, extensión, tamaño], formula: area_km2, niveles: [municipio, ageb], unidad: km2, nota: "Calculada en EPSG:6933 (áreas iguales)."}
   - {id: densidad_hab_km2, nombre: Densidad de población, sinonimos: [habitantes por km2, densidad poblacional, qué tan poblado], formula: "POBTOT / NULLIF(area_km2, 0)", niveles: [municipio, ageb], unidad: hab/km2}

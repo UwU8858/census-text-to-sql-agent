@@ -68,7 +68,7 @@ preguntas:
     tipo: lista
     k: 5
     doble: true
-    sql: "SELECT cvegeo AS clave, 100.0 * VPH_INTER / NULLIF(VIVPAR_HAB, 0) AS valor FROM municipio ORDER BY valor ASC LIMIT 5"
+    sql: "SELECT cvegeo AS clave, 100.0 * VPH_INTER / NULLIF(VIVPARH_CV, 0) AS valor FROM municipio ORDER BY valor ASC LIMIT 5"
   - id: B02
     categoria: B
     conjunto: ajuste
@@ -132,7 +132,7 @@ preguntas:
     pregunta: "¿Qué 5 AGEB de Naucalpan tienen el menor porcentaje de viviendas con agua entubada?"
     tipo: lista
     k: 5
-    sql: "SELECT cvegeo AS clave, 100.0 * VPH_AGUADV / NULLIF(VIVPAR_HAB, 0) AS valor FROM ageb WHERE cvegeo_mun = '15057' AND VIVPAR_HAB > 0 AND VPH_AGUADV IS NOT NULL ORDER BY valor ASC LIMIT 5"
+    sql: "SELECT cvegeo AS clave, 100.0 * VPH_AGUADV / NULLIF(VIVPARH_CV, 0) AS valor FROM ageb WHERE cvegeo_mun = '15057' AND VIVPARH_CV > 0 AND VPH_AGUADV IS NOT NULL ORDER BY valor ASC LIMIT 5"
   # ---------------- C. Porcentajes y tasas ----------------
   - id: C01
     categoria: C
@@ -141,7 +141,7 @@ preguntas:
     tipo: numero
     unidad: "%"
     doble: true
-    sql: "SELECT 100.0 * VPH_INTER / VIVPAR_HAB AS respuesta FROM municipio WHERE cvegeo = '15106'"
+    sql: "SELECT 100.0 * VPH_INTER / VIVPARH_CV AS respuesta FROM municipio WHERE cvegeo = '15106'"
   - id: C02
     categoria: C
     conjunto: ajuste
@@ -162,7 +162,7 @@ preguntas:
     pregunta: "¿Qué porcentaje de las viviendas habitadas de Villa Victoria tiene piso de tierra?"
     tipo: numero
     unidad: "%"
-    sql: "SELECT 100.0 * VPH_PISOTI / VIVPAR_HAB AS respuesta FROM municipio WHERE NOM_MUN = 'Villa Victoria'"
+    sql: "SELECT 100.0 * VPH_PISOTI / VIVPARH_CV AS respuesta FROM municipio WHERE NOM_MUN = 'Villa Victoria'"
   - id: C05
     categoria: C
     conjunto: reservadas
@@ -183,7 +183,7 @@ preguntas:
     pregunta: "¿Qué porcentaje de las viviendas de Huixquilucan tiene automóvil o camioneta?"
     tipo: numero
     unidad: "%"
-    sql: "SELECT 100.0 * VPH_AUTOM / VIVPAR_HAB AS respuesta FROM municipio WHERE NOM_MUN = 'Huixquilucan'"
+    sql: "SELECT 100.0 * VPH_AUTOM / VIVPARH_CV AS respuesta FROM municipio WHERE NOM_MUN = 'Huixquilucan'"
   - id: C08
     categoria: C
     conjunto: reservadas
@@ -210,7 +210,7 @@ preguntas:
     conjunto: reservadas
     pregunta: "¿En cuántos municipios menos del 20% de las viviendas tiene internet?"
     tipo: numero
-    sql: "SELECT count(*) AS respuesta FROM municipio WHERE 100.0 * VPH_INTER / NULLIF(VIVPAR_HAB, 0) < 20"
+    sql: "SELECT count(*) AS respuesta FROM municipio WHERE 100.0 * VPH_INTER / NULLIF(VIVPARH_CV, 0) < 20"
   - id: D04
     categoria: D
     conjunto: reservadas
@@ -270,7 +270,7 @@ preguntas:
     conjunto: reservadas
     pregunta: "¿Qué municipios tienen marginación alta o muy alta y menos del 20% de sus viviendas con internet?"
     tipo: conjunto
-    sql: "SELECT cvegeo AS clave FROM municipio WHERE GM_2020 IN ('Alto', 'Muy alto') AND 100.0 * VPH_INTER / NULLIF(VIVPAR_HAB, 0) < 20"
+    sql: "SELECT cvegeo AS clave FROM municipio WHERE GM_2020 IN ('Alto', 'Muy alto') AND 100.0 * VPH_INTER / NULLIF(VIVPARH_CV, 0) < 20"
   # ---------------- F. Espaciales ----------------
   - id: F01
     categoria: F

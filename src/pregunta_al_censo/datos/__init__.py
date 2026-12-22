@@ -26,6 +26,18 @@ def limpiar_fuentes(datos: Path, log=print) -> int:
     return round(liberado / 1e6)
 
 
+def _actualizar_vistas(ruta: Path) -> None:
+    """La base publicada trae las vistas de cuando se armó: se rehacen con el catálogo de este paquete."""
+    from ..catalogo import crear_vistas
+
+    con = duckdb.connect(str(ruta))
+    try:
+        con.sql("LOAD spatial; SET geometry_always_xy = true")
+        crear_vistas(con)
+    finally:
+        con.close()
+
+
 def preparar_todo(
     cve_ent: str = "15",
     datos: Path = DATOS,
@@ -50,7 +62,9 @@ def preparar_todo(
 
     if not desde_fuentes:
         try:
-            return obtener_base(datos, log)
+            ruta = obtener_base(datos, log)
+            _actualizar_vistas(ruta)
+            return ruta
         except BaseNoDisponible as e:
             log(
                 f"No se pudo usar la base ya armada. Motivo: {e}. Se arma desde las fuentes oficiales: tarda de 10 a 25 minutos y baja ~680 MB."

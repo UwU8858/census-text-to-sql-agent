@@ -145,3 +145,22 @@ def test_el_respaldo_avisa_motivo_y_duracion(tmp_path, monkeypatch):
         paquete_datos.preparar_todo("15", tmp_path, log=mensajes.append)
     aviso = next(m for m in mensajes if "Motivo" in m)
     assert "sin red" in aviso and "10 a 25 minutos" in aviso
+
+
+def test_la_base_bajada_recibe_las_vistas_del_catalogo_actual(tmp_path, monkeypatch):
+    """La base publicada trae las vistas de cuando se armó; al bajarla se rehacen con el catálogo del paquete."""
+    import duckdb
+
+    def bajar_falso(datos, log):
+        ruta = datos / "mx.duckdb"
+        con = duckdb.connect(str(ruta))
+        con.sql("CREATE TABLE municipio AS SELECT '15001' AS cvegeo, 'Alfa' AS NOM_MUN, 1 AS x")
+        con.sql("CREATE VIEW municipio_metricas AS SELECT cvegeo, 0 AS vieja FROM municipio")
+        con.close()
+        return ruta
+
+    vistas = []
+    monkeypatch.setattr(base_prearmada, "obtener_base", bajar_falso)
+    monkeypatch.setattr("pregunta_al_censo.catalogo.crear_vistas", lambda con: vistas.append("ok") or [])
+    paquete_datos.preparar_todo("15", tmp_path, log=lambda *a: None)
+    assert vistas == ["ok"]

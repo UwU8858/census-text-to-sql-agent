@@ -81,13 +81,13 @@ def calcular(qid: str) -> dict | None:
     if qid == "A07":
         return {"tipo": "numero", "valor": float(_num(ag["POBTOT"])["1510600010379"])}
     if qid == "B01":
-        return _lista(100.0 * _num(mun["VPH_INTER"]) / _num(mun["VIVPAR_HAB"]).where(lambda s: s != 0), 5, asc=True)
+        return _lista(100.0 * _num(mun["VPH_INTER"]) / _num(mun["VIVPARH_CV"]).where(lambda s: s != 0), 5, asc=True)
     if qid == "B04":
         return _lista(pob, 5)
     if qid == "C01":
         return {
             "tipo": "numero",
-            "valor": float(100.0 * _num(mun["VPH_INTER"])["15106"] / _num(mun["VIVPAR_HAB"])["15106"]),
+            "valor": float(100.0 * _num(mun["VPH_INTER"])["15106"] / _num(mun["VIVPARH_CV"])["15106"]),
         }
     if qid == "D02":
         return {"tipo": "numero", "valor": float((pob > 500000).sum())}

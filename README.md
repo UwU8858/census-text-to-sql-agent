@@ -110,6 +110,8 @@ reference queries (used by CI). The 32 held-out questions refuse to run without 
 | **Held-out, 32 questions** (never used for tuning) | **32/32 = 100%** | 89.3% to 100% | 3/3 correct abstentions, 0 false abstentions, every query executed |
 | Tuning, 20 questions | 19/20 = 95% | 76.4% to 99.1% | the miss, F02 (Toluca's neighbours), passed on a single re-run: flaky, not fixed |
 
+These scores were measured before the `VPH_*` denominator fix (see CHANGELOG) and have not been re-run since.
+
 Read these with care: one run per set, one model, and 52 questions written by the author, so the interval matters
 more than the point estimate; questions outside the bank's eight categories may do worse. The "table correct" metric
 (27.6% held-out, 36.8% tuning) is low because the model queries the clean `*_metricas` views while the references use

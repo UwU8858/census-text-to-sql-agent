@@ -111,3 +111,16 @@ def test_catalogo_variables_generado():
     assert "VPH_INTER" in v and "IM_2020" in v and len(v) > 250
     assert v["POB65_MAS"]["niveles"] == ["municipio", "localidad", "ageb", "manzana"]
     _ = duckdb
+
+
+def test_denominador_vph_es_vivparh_cv(ej_real):
+    """INEGI define los VPH_* sobre VIVPARH_CV, no sobre VIVPAR_HAB (Toluca: 139,441 / 239,528)."""
+    vista = q(ej_real, "SELECT pct_viviendas_internet FROM municipio_metricas WHERE cvegeo = '15106'")[0][0]
+    assert vista == pytest.approx(100.0 * 139441 / 239528)
+
+
+def test_porcentajes_vph_no_pasan_de_100(ej_real):
+    ids = [m["id"] for m in metricas() if "VPH_" in m["formula"]]
+    for nivel in ("municipio", "localidad", "ageb", "manzana"):
+        maximos = q(ej_real, f"SELECT {', '.join(f'max({i})' for i in ids)} FROM {nivel}_metricas")[0]
+        assert all(v <= 100 for v in maximos), (nivel, dict(zip(ids, maximos, strict=True)))

@@ -83,3 +83,10 @@ def test_vistas_limpias_en_base_sintetica(db_sintetica):
     except duckdb.Error:
         pass  # columnas del censo ausentes en la mini base; la prueba completa corre con datos reales
     con.close()
+
+
+def test_porcentajes_vph_dividen_entre_vivparh_cv():
+    vph = [m for m in metricas() if "VPH_" in m["formula"]]
+    assert len(vph) == 12
+    for m in vph:
+        assert "NULLIF(VIVPARH_CV, 0)" in m["formula"], m["id"]

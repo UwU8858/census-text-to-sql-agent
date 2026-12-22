@@ -66,10 +66,10 @@ El catálogo se construye en dos pasos:
 - id: pct_viviendas_internet
   nombre: "Porcentaje de viviendas particulares habitadas con internet"
   sinonimos: ["viviendas con internet", "hogares conectados", "acceso a internet en casa"]
-  formula: "100.0 * VPH_INTER / NULLIF(VIVPAR_HAB, 0)"
+  formula: "100.0 * VPH_INTER / NULLIF(VIVPARH_CV, 0)"
   niveles: [municipio, localidad, ageb, manzana]
   unidad: "%"
-  nota: "Denominador: VIVPAR_HAB (viviendas particulares habitadas). Valores protegidos (*) son NULL."
+  nota: "Denominador: VIVPARH_CV (viviendas particulares habitadas con características). Valores protegidos (*) son NULL."
 - id: marginacion_municipal
   formula: "IM_2020"
   orden_mas_marginado: "ASC"      # DP2 2020: más alto = MENOS marginación
