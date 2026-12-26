@@ -257,7 +257,7 @@ preguntas:
     pregunta: "¿Cuántas farmacias hay en Metepec?"
     tipo: numero
     doble: true
-    sql: "SELECT sum(n) AS respuesta FROM denue_conteo WHERE cvegeo_mun = '15054' AND scian LIKE '4641%'"
+    sql: "SELECT sum(n) AS respuesta FROM denue_conteo WHERE cvegeo_mun = '15054' AND scian IN ('464111', '464112')"
   - id: E05
     categoria: E
     conjunto: reservadas

@@ -72,17 +72,29 @@ def db_sintetica(tmp_path_factory) -> Path:
         "CREATE TABLE denue_conteo AS SELECT '15001' AS cvegeo_mun, NULL::VARCHAR AS cvegeo_ageb, '621111' AS scian, '0 a 5 personas' AS estrato, 7 AS n"
     )
     con.sql("CREATE TABLE scian AS SELECT '621111' AS scian, 'Consultorios de medicina general' AS nombre")
+    from pregunta_al_censo.catalogo import crear_vistas
+
+    crear_vistas(con)  # como una base real: con sus vistas *_metricas y la huella del catálogo
     con.close()
     return ruta
 
 
 @pytest.fixture()
 def ej(db_sintetica):
+    """Ejecutor sobre la base sintética. No cierra la conexión: es de solo lectura y se comparte (abrirla cuesta ~1 s)."""
     from pregunta_al_censo.herramientas.sql_seguro import EjecutorSeguro
 
-    e = EjecutorSeguro(db_sintetica)
-    yield e
-    e.cerrar()
+    return EjecutorSeguro(db_sintetica)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _base_real_al_dia():
+    """Si hay base real, deja sus vistas con el catálogo actual antes de que alguna prueba la abra (como hace la CLI)."""
+    if DB_REAL.exists():
+        from pregunta_al_censo.catalogo import asegurar_vistas
+
+        estado, detalle = asegurar_vistas(DB_REAL)
+        assert estado in ("al_dia", "actualizadas"), detalle
 
 
 @pytest.fixture(scope="session")

@@ -14,7 +14,10 @@ TRAMPAS_CORTAS = (
     "niveles distintos. (2) Marginación CONAPO: IM_2020 MÁS ALTO = MENOS marginado; «los más marginados» = "
     "IM_2020 ASC. (3) Usa `area_km2` (EPSG:6933), no calcules áreas en la proyección nativa. (4) Municipios "
     "vecinos: tabla `municipio_vecino` (ST_Intersects, no ST_Touches). (5) Valores protegidos del INEGI = NULL, "
-    "nunca 0. (6) «Toluca» sin más contexto = municipio 15106; menciónalo."
+    "nunca 0. (6) «Toluca» sin más contexto = municipio 15106; menciónalo. (7) En `localidad` y "
+    "`localidad_metricas`, las filas con `agrupada = true` («Localidades de una/dos viviendas») son agregados, no "
+    "lugares: para contar o listar localidades usa `NOT agrupada`. (8) Las métricas del DENUE cuentan clases SCIAN "
+    "exactas (`farmacias` no incluye ópticas; `primarias`, `secundarias` y `preescolares` van por separado)."
 )
 
 CITAR = (
@@ -24,9 +27,10 @@ CITAR = (
 )
 
 ABSTENERSE = (
-    "CUÁNDO ABSTENERSE: si el dato no existe, dilo y explica por qué, sin inventar ni aproximar. No hay ingreso, "
-    "ni datos posteriores a 2020, ni otros estados (solo el Estado de México, 125 municipios), ni datos de "
-    "personas o negocios concretos (nombres, teléfonos, direcciones, coordenadas)."
+    "CUÁNDO ABSTENERSE: si el dato no existe, dilo y explica por qué, sin inventar ni aproximar. No hay ingreso en "
+    "pesos (lo único es `municipio.PO2SM`: % de población ocupada con hasta 2 salarios mínimos, CONAPO 2020), ni "
+    "pobreza del CONEVAL, ni datos posteriores a 2020, ni otros estados (solo el Estado de México, 125 "
+    "municipios), ni datos de personas o negocios concretos (nombres, teléfonos, direcciones, coordenadas)."
 )
 
 FLUJO = (

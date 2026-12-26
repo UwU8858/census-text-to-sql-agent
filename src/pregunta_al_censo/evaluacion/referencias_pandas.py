@@ -115,7 +115,7 @@ def calcular(qid: str) -> dict | None:
         d = _denue()
         return {
             "tipo": "numero",
-            "valor": float(d[(d["cvegeo_mun"] == "15054") & d["scian"].str.startswith("4641")]["n"].sum()),
+            "valor": float(d[(d["cvegeo_mun"] == "15054") & d["scian"].isin(["464111", "464112"])]["n"].sum()),
         }
     if qid == "F01":
         return _lista(pob / gm["area_km2"], 5)
