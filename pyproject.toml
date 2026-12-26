@@ -28,7 +28,7 @@ dependencies = [
 
 [project.optional-dependencies]
 api = ["anthropic>=0.50"]  # optional: the built-in agent that calls the Anthropic API
-dev = ["pytest>=8", "ruff>=0.8", "anthropic>=0.50"]
+dev = ["pytest>=8", "hypothesis>=6.100", "ruff>=0.8", "anthropic>=0.50"]
 
 [project.scripts]
 pregunta-al-censo = "pregunta_al_censo.cli:main"
