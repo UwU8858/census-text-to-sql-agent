@@ -15,6 +15,7 @@ from . import catalogo
 from .esquema import TABLAS_VISIBLES, linea_fuentes
 from .herramientas.lugares import buscar_lugar, describir_tabla
 from .herramientas.mapa import MapaError, hacer_mapa
+from .herramientas.salida import filas_para_modelo
 from .herramientas.sql_seguro import EjecutorSeguro, SQLFallo, SQLRechazado
 
 MODELO_POR_OMISION = "claude-opus-5-5"
@@ -168,7 +169,9 @@ def _ejecutar(nombre: str, args: dict, ej: EjecutorSeguro, salidas: Path, res: R
         if nombre == "consultar_sql":
             r = ej.consultar(args["sql"])
             res.sql_final, res.tablas = args["sql"], r.tablas
-            return {"columnas": r.columnas, "filas": [list(f) for f in r.filas], "truncado": r.truncado}
+            filas, recorte = filas_para_modelo(r.filas)  # JSON válido y de tamaño acotado
+            truncado = r.truncado or recorte["filas_omitidas"] > 0 or recorte["celdas_recortadas"] > 0
+            return {"columnas": r.columnas, "filas": filas, "truncado": truncado}
         if nombre == "hacer_mapa":
             ruta = salidas / f"mapa_{len(res.mapas) + 1}.{args['formato']}"
             m = hacer_mapa(ej, args["sql"], args["titulo"], ruta)

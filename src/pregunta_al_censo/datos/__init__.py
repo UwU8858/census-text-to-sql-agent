@@ -26,16 +26,22 @@ def limpiar_fuentes(datos: Path, log=print) -> int:
     return round(liberado / 1e6)
 
 
-def _actualizar_vistas(ruta: Path) -> None:
-    """La base publicada trae las vistas de cuando se armó: se rehacen con el catálogo de este paquete."""
-    from ..catalogo import crear_vistas
+ENTIDADES_DISPONIBLES = {"15": "Estado de México"}
 
-    con = duckdb.connect(str(ruta))
-    try:
-        con.sql("LOAD spatial; SET geometry_always_xy = true")
-        crear_vistas(con)
-    finally:
-        con.close()
+
+class EntidadNoDisponible(ValueError):
+    """Se pidió una entidad que esta versión no sabe armar."""
+
+
+def _actualizar_vistas(ruta: Path, log=print) -> None:
+    """La base publicada trae las vistas de cuando se armó: se rehacen con el catálogo de este paquete."""
+    from ..catalogo import asegurar_vistas
+
+    estado, detalle = asegurar_vistas(ruta)
+    if estado in ("danada", "pendiente"):
+        raise RuntimeError(f"La base no quedó lista: {detalle}")
+    if estado == "actualizadas":
+        log(f"Base ya armada: {detalle}.")
 
 
 def preparar_todo(
@@ -51,6 +57,8 @@ def preparar_todo(
 
     Por omisión baja la base ya armada (~83 MB, verificada con SHA-256); si eso falla, o con ``desde_fuentes=True``,
     descarga las fuentes oficiales, construye mx.duckdb, genera catálogo, vistas y corre las pruebas de integridad.
+    La base se arma en un archivo aparte y solo reemplaza a la anterior si pasó las pruebas: una interrupción no
+    deja una base a medias.
 
     ``limpiar=True`` borra las fuentes crudas al terminar (solo si las pruebas de integridad pasaron).
     ``regenerar_catalogo=False`` conserva el ``variables.yaml`` que viene con el paquete (instalación con uvx/pip).
@@ -60,10 +68,16 @@ def preparar_todo(
     from .base_prearmada import BaseNoDisponible, obtener_base
     from .construir_base import construir
 
+    cve_ent = str(cve_ent).strip().zfill(2)
+    if cve_ent not in ENTIDADES_DISPONIBLES:
+        raise EntidadNoDisponible(
+            f"Esta versión solo cubre el Estado de México (entidad 15); se pidió la entidad {cve_ent}. "
+            "No se descargó ni se cambió nada."
+        )
     if not desde_fuentes:
         try:
             ruta = obtener_base(datos, log)
-            _actualizar_vistas(ruta)
+            _actualizar_vistas(ruta, log)
             return ruta
         except BaseNoDisponible as e:
             log(
@@ -71,20 +85,27 @@ def preparar_todo(
             )
 
     descargar_todo(cve_ent, datos, con_denue, log)
-    ruta = construir(cve_ent, datos, log=log)
+    final = datos / "mx.duckdb"
+    nueva = datos / "mx.duckdb.construyendo"
+    construir(cve_ent, datos, destino=nueva, log=log)
     if regenerar_catalogo:
         generar_variables(datos / "crudo" / "csv", datos / "crudo")
         cargar_variables.cache_clear()
-    con = duckdb.connect(str(ruta))
-    con.sql("LOAD spatial; SET geometry_always_xy = true")
-    vistas = crear_vistas(con)
-    log(f"Vistas: {', '.join(vistas)}")
-    fallas = [r for r in verificar(con) if not r[1]]
-    for nombre, ok, detalle in verificar(con):
+    con = duckdb.connect(str(nueva))
+    try:
+        con.sql("LOAD spatial; SET geometry_always_xy = true")
+        vistas = crear_vistas(con)
+        log(f"Vistas: {', '.join(vistas)}")
+        resultados = verificar(con)
+    finally:
+        con.close()
+    for nombre, ok, detalle in resultados:
         log(f"  [{'ok' if ok else 'FALLA'}] {nombre}: {detalle}")
-    con.close()
+    fallas = [r for r in resultados if not r[1]]
     if fallas:
-        raise RuntimeError(f"Fallaron {len(fallas)} pruebas de integridad")
+        nueva.unlink(missing_ok=True)
+        raise RuntimeError(f"Fallaron {len(fallas)} pruebas de integridad; se conserva la base anterior, si había")
+    nueva.replace(final)
     if limpiar:
         limpiar_fuentes(datos, log)
-    return ruta
+    return final

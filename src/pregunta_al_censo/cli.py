@@ -27,32 +27,58 @@ AVISO_SIN_MODELO = (
 )
 
 
-def _ruta_db(args) -> Path:
+def _ruta_db(args, revisar: bool = True) -> Path:
     ruta = Path(args.db) if getattr(args, "db", None) else DATOS / "mx.duckdb"
     if not ruta.exists():
         sys.exit(f"No existe {ruta}. Corre primero: pregunta-al-censo datos --entidad 15")
+    if revisar:
+        from .catalogo import asegurar_vistas
+
+        # una base bajada con una versión anterior trae vistas con fórmulas viejas: se rehacen antes de usarla
+        estado, detalle = asegurar_vistas(ruta)
+        if estado == "danada":
+            sys.exit(f"La base {ruta} no sirve: {detalle}. Bájala de nuevo con: pregunta-al-censo datos")
+        if estado == "pendiente":
+            sys.exit(f"No se puede usar {ruta} todavía: {detalle}")
+        if estado == "actualizadas":
+            print(f"(Base de una versión anterior: {detalle}.)", file=sys.stderr)
     return ruta
+
+
+def _celda_texto(v) -> str:
+    if v is None:
+        return ""
+    if isinstance(v, float):
+        return f"{v:,.2f}"
+    if isinstance(v, (bytes, bytearray)):
+        return f"<binario de {len(v):,} bytes>"
+    texto = str(v)
+    return texto if len(texto) <= 2000 else f"{texto[:2000]}… [recortado: {len(texto):,} caracteres]"
 
 
 def _imprimir_resultado(r) -> None:
     print(" | ".join(r.columnas))
     for f in r.filas:
-        print(" | ".join("" if v is None else (f"{v:,.2f}" if isinstance(v, float) else str(v)) for v in f))
+        print(" | ".join(_celda_texto(v) for v in f))
     if r.truncado:
         print("(resultado truncado)")
 
 
 def cmd_datos(args) -> int:
-    from .datos import preparar_todo
+    from .datos import EntidadNoDisponible, preparar_todo
 
-    preparar_todo(
-        args.entidad,
-        Path(args.datos),
-        con_denue=not args.sin_denue,
-        limpiar=args.limpiar,
-        regenerar_catalogo=not args.limpiar,
-        desde_fuentes=args.desde_fuentes,
-    )
+    try:
+        preparar_todo(
+            args.entidad,
+            Path(args.datos),
+            con_denue=not args.sin_denue,
+            limpiar=args.limpiar,
+            regenerar_catalogo=not args.limpiar,
+            desde_fuentes=args.desde_fuentes,
+        )
+    except EntidadNoDisponible as e:
+        print(e, file=sys.stderr)
+        return 2
     return 0
 
 
@@ -84,7 +110,16 @@ def cmd_configurar(args) -> int:
         return 0
     if args.escribir:
         ruta = Path(args.escribir)
-        actual = json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else {}
+        try:
+            actual = json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else {}
+        except (json.JSONDecodeError, UnicodeDecodeError) as e:
+            print(f"{ruta} no es un JSON válido ({e}). No se cambió nada: corrígelo o bórralo.", file=sys.stderr)
+            return 1
+        if not isinstance(actual, dict) or not isinstance(actual.get("mcpServers", {}), dict):
+            print(
+                f"{ruta} no tiene la forma esperada (un objeto con `mcpServers`). No se cambió nada.", file=sys.stderr
+            )
+            return 1
         if ruta.exists():
             ruta.with_suffix(".json.bak").write_text(ruta.read_text(encoding="utf-8"), encoding="utf-8")
         actual.setdefault("mcpServers", {})["censo"] = bloque["mcpServers"]["censo"]
@@ -151,20 +186,28 @@ def cmd_sql(args) -> int:
 
     try:
         _imprimir_resultado(EjecutorSeguro(_ruta_db(args)).consultar(args.sql))
-    except (SQLRechazado, SQLFallo) as e:
+    except SQLRechazado as e:
         print(f"Rechazado: {e}")
+        return 1
+    except SQLFallo as e:
+        print(f"Falló: {e}")
         return 1
     return 0
 
 
 def cmd_mapa(args) -> int:
-    from .herramientas.mapa import hacer_mapa
-    from .herramientas.sql_seguro import EjecutorSeguro
+    from .herramientas.mapa import MapaError, hacer_mapa
+    from .herramientas.sql_seguro import EjecutorSeguro, SQLFallo, SQLRechazado
 
-    m = hacer_mapa(EjecutorSeguro(_ruta_db(args)), args.sql, args.titulo, args.salida)
+    try:
+        m = hacer_mapa(EjecutorSeguro(_ruta_db(args)), args.sql, args.titulo, args.salida)
+    except (SQLRechazado, SQLFallo, MapaError) as e:
+        print(f"No se pudo hacer el mapa: {e}", file=sys.stderr)
+        return 1
     print(f"{m.ruta} ({m.n_poligonos} polígonos, {m.n_sin_dato} sin dato)")
     if m.aviso:
         print("Aviso:", m.aviso)
+    print(m.fuentes)
     return 0
 
 
@@ -179,9 +222,10 @@ def cmd_catalogo(args) -> int:
         print(MENSAJE_SIN_FUENTES.format(ruta=datos / "crudo" / "csv"), file=sys.stderr)
         return 1
     print(generar_variables(datos / "crudo" / "csv", datos / "crudo"))
-    con = duckdb.connect(str(_ruta_db(args)))
+    con = duckdb.connect(str(_ruta_db(args, revisar=False)))
     con.sql("LOAD spatial; SET geometry_always_xy = true")
     print("Vistas:", ", ".join(crear_vistas(con)))
+    con.close()
     return 0
 
 
@@ -190,7 +234,7 @@ def cmd_verificar(args) -> int:
 
     from .datos.integridad import verificar
 
-    con = duckdb.connect(str(_ruta_db(args)), read_only=True)
+    con = duckdb.connect(str(_ruta_db(args, revisar=False)), read_only=True)
     con.sql("LOAD spatial")
     res = verificar(con)
     for nombre, ok, detalle in res:
@@ -205,7 +249,16 @@ def cmd_eval(args) -> int:
 
     ruta = _ruta_db(args)
     if args.recalcular:
-        r = calcular_respuestas(ruta)
+        try:
+            r = calcular_respuestas(ruta)
+        except FileNotFoundError as e:
+            print(
+                f"`eval --recalcular` vuelve a calcular las respuestas de referencia con una segunda vía (pandas) que "
+                f"lee las fuentes crudas del INEGI, y no están: {e.filename or e}.\n"
+                "Bájalas primero con `pregunta-al-censo datos --desde-fuentes` (sin `--limpiar`).",
+                file=sys.stderr,
+            )
+            return 1
         print(json.dumps(r["meta"], ensure_ascii=False))
         return 1 if r["problemas"] else 0
     if args.modelo.startswith("claude-cli"):

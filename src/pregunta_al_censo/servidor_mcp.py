@@ -7,10 +7,12 @@ Las herramientas devuelven texto JSON; nada se escribe en stdout salvo el protoc
 from __future__ import annotations
 
 import contextlib
-import json
+import functools
+import os
 import sys
 import threading
 import time
+import uuid
 from pathlib import Path
 
 from mcp.server.mcpserver import MCPServer
@@ -21,7 +23,8 @@ from .herramientas.lugares import buscar_lugar as _buscar_lugar
 from .herramientas.lugares import describir_tabla as _describir_tabla
 from .herramientas.mapa import MapaError
 from .herramientas.mapa import hacer_mapa as _hacer_mapa
-from .herramientas.sql_seguro import EjecutorSeguro, SQLFallo, SQLRechazado, validar
+from .herramientas.salida import a_json, filas_para_modelo
+from .herramientas.sql_seguro import EjecutorAislado, EjecutorSeguro, SQLFallo, SQLRechazado
 from .rutas import carpeta_datos, carpeta_mapas, ruta_db
 
 DESCARGA_MB = 680  # solo si hay que armar la base desde las fuentes (ITER, AGEB, CONAPO, Marco y DENUE ~610)
@@ -35,7 +38,23 @@ AVISO_DESCARGA = (
 
 
 def _json(obj) -> str:
-    return json.dumps(obj, ensure_ascii=False, default=str, indent=None)
+    """JSON válido siempre: sin NaN ni Infinity, con decimales como números."""
+    return a_json(obj)
+
+
+def _segura(f):
+    """Ninguna herramienta debe terminar en «Error executing tool»: el modelo necesita el motivo para corregirse."""
+
+    @functools.wraps(f)
+    def envoltura(*a, **kw):
+        try:
+            return f(*a, **kw)
+        except (SQLRechazado, SQLFallo, MapaError) as e:
+            return _json({"error": str(e)})
+        except Exception as e:  # noqa: BLE001 - se informa al modelo en vez de tumbar la llamada
+            return _json({"error": f"Fallo interno de la herramienta ({type(e).__name__}): {str(e)[:300]}"})
+
+    return envoltura
 
 
 class Preparacion:
@@ -85,27 +104,64 @@ class Preparacion:
 
 
 PREP = Preparacion()
-_EJECUTOR: dict[str, EjecutorSeguro] = {}
+_EJECUTOR: dict[str, EjecutorSeguro | EjecutorAislado] = {}
+_REVISION: dict[tuple, tuple[str, str]] = {}
+_CERROJO_ESTADO = threading.Lock()
 
 
 def _tamano_mb(ruta: Path) -> int:
     return round(ruta.stat().st_size / 1e6) if ruta.exists() else 0
 
 
+def _cerrar_ejecutores() -> None:
+    for e in list(_EJECUTOR.values()):
+        with contextlib.suppress(Exception):
+            e.cerrar()
+    _EJECUTOR.clear()
+
+
+def _revisar_base() -> tuple[str, str]:
+    """Abre la base y deja sus vistas al día con el catálogo de este paquete. Devuelve (estado, detalle).
+
+    Que el archivo exista no basta: puede estar dañado (descarga cortada) o traer las vistas ``*_metricas`` de una
+    versión anterior, con fórmulas ya corregidas. El resultado se guarda mientras el archivo no cambie.
+    """
+    db = ruta_db()
+    with _CERROJO_ESTADO:
+        try:
+            st = db.stat()
+        except OSError:
+            return "sin_datos", ""
+        clave = (str(db), st.st_mtime_ns, st.st_size, catalogo.huella_catalogo())
+        if clave in _REVISION:
+            return _REVISION[clave]
+        estado, detalle = catalogo.asegurar_vistas(db)
+        if estado == "actualizadas":
+            _cerrar_ejecutores()
+            PREP.bitacora.append(f"Base de una versión anterior: {detalle}.")
+            estado = "al_dia"
+            st = db.stat()
+            clave = (str(db), st.st_mtime_ns, st.st_size, catalogo.huella_catalogo())
+        if estado != "pendiente":  # «pendiente» se reintenta en cada llamada
+            _REVISION.clear()
+            _REVISION[clave] = (estado, detalle)
+        return estado, detalle
+
+
 def datos_listos() -> bool:
-    return ruta_db().exists() and not PREP.corriendo
+    return ruta_db().exists() and not PREP.corriendo and _revisar_base()[0] == "al_dia"
 
 
 def _estado() -> dict:
     db = ruta_db()
+    detalle = ""
     if PREP.corriendo:
         estado = "preparando"
-    elif PREP.error:
-        estado = "error"
-    elif db.exists():
-        estado = "lista"
+    elif not db.exists():
+        estado = "error" if PREP.error else "sin_datos"
     else:
-        estado = "sin_datos"
+        revision, detalle = _revisar_base()
+        estado = {"al_dia": "lista", "danada": "dañada", "pendiente": "vistas_desactualizadas"}.get(revision, revision)
     e: dict = {"estado": estado, "carpeta_datos": str(carpeta_datos()), "base": str(db), "base_mb": _tamano_mb(db)}
     if estado == "sin_datos":
         e["mensaje"] = AVISO_DESCARGA.format(carpeta=carpeta_datos()) + " Se inicia con `preparar_datos`."
@@ -116,6 +172,14 @@ def _estado() -> dict:
         e["segundos"] = round(time.time() - (PREP.inicio or time.time()))
     if estado == "error":
         e["mensaje"] = f"Falló la preparación: {PREP.error}. Puedes reintentar con `preparar_datos`."
+    if estado == "dañada":
+        e["mensaje"] = (
+            f"El archivo de la base existe pero no sirve: {detalle}. Suele pasar si una descarga o un armado se "
+            "interrumpió. Llama a `preparar_datos` para bajarla de nuevo (unos "
+            f"{BASE_MB} MB); el archivo dañado se reemplaza."
+        )
+    if estado == "vistas_desactualizadas":
+        e["mensaje"] = f"No se puede consultar todavía: {detalle}"
     if PREP.bitacora:
         e["bitacora_reciente"] = PREP.bitacora[-8:]
     return e
@@ -135,11 +199,17 @@ def _asegurar_datos() -> dict | None:
     return _estado()
 
 
-def _ejecutor() -> EjecutorSeguro:
+def _ejecutor() -> EjecutorSeguro | EjecutorAislado:
+    """El motor corre en un proceso aparte que se puede matar (ver ``EjecutorAislado``).
+
+    ``PREGUNTA_AL_CENSO_SIN_AISLAR=1`` lo deja en este proceso (por si el sistema no permite crear procesos).
+    """
     clave = str(ruta_db())
-    if clave not in _EJECUTOR:
-        _EJECUTOR[clave] = EjecutorSeguro(ruta_db())
-    return _EJECUTOR[clave]
+    with _CERROJO_ESTADO:
+        if clave not in _EJECUTOR:
+            aislar = os.environ.get("PREGUNTA_AL_CENSO_SIN_AISLAR", "") not in ("1", "true", "si", "sí")
+            _EJECUTOR[clave] = EjecutorAislado(ruta_db()) if aislar else EjecutorSeguro(ruta_db())
+        return _EJECUTOR[clave]
 
 
 INSTRUCCIONES = (
@@ -157,6 +227,7 @@ servidor = MCPServer("pregunta-al-censo", instructions=INSTRUCCIONES)
         f"la arma desde las fuentes oficiales (~{DESCARGA_MB} MB, 10 a 25 minutos)."
     )
 )
+@_segura
 def estado_datos() -> str:
     return _json(_estado())
 
@@ -168,9 +239,15 @@ def estado_datos() -> str:
         "fuentes crudas. Avisa al usuario del peso antes. Regresa de inmediato: consulta `estado_datos` para ver el avance."
     )
 )
+@_segura
 def preparar_datos() -> str:
     if ruta_db().exists() and not PREP.corriendo:
-        return _json({**_estado(), "mensaje": "La base ya está lista; no hace falta descargar nada."})
+        estado = _estado()
+        if estado["estado"] == "lista":
+            return _json({**estado, "mensaje": "La base ya está lista; no hace falta descargar nada."})
+        if estado["estado"] != "dañada":
+            return _json(estado)
+        _cerrar_ejecutores()  # base dañada: se baja de nuevo y reemplaza al archivo que no sirve
     arranco = PREP.iniciar()
     return _json({**_estado(), "arranco_ahora": arranco, "aviso": AVISO_DESCARGA.format(carpeta=carpeta_datos())})
 
@@ -183,20 +260,29 @@ def preparar_datos() -> str:
         "ageb_metricas y manzana_metricas: úsalas en vez de las columnas crudas (VPH_INTER, PSINDER...)."
     )
 )
+@_segura
 def buscar_metricas(texto: str, limite: int = 10) -> str:
-    return _json({"resultados": catalogo.buscar(texto, max(1, min(limite, 30)))})
+    r: dict = {"resultados": catalogo.buscar(texto, max(1, min(limite, 30)))}
+    if avisos := catalogo.avisos_busqueda(texto):
+        r["avisos"] = avisos
+    if not r["resultados"] and not avisos:
+        r["avisos"] = ["Sin coincidencias en el catálogo. Prueba con otra palabra o revisa `describir_tabla`."]
+    return _json(r)
 
 
 @servidor.tool(
     description=(
         "Resuelve el nombre de un municipio o localidad a su cvegeo (5 dígitos municipio, 9 localidad). Tolera "
-        "acentos y apodos («Neza»). Avisa si hay ambigüedad: «Toluca» sin más contexto es el municipio 15106."
+        "acentos, apodos («Neza») y adornos («municipio de…», «…, Estado de México»). Avisa si hay ambigüedad: "
+        "«Toluca» sin más contexto es el municipio 15106, y «Atizapán» (15012) no es Atizapán de Zaragoza (15013). "
+        "Para localidades con nombre repetido, pasa `municipio` (nombre o cvegeo) para acotar."
     )
 )
-def buscar_lugar(nombre: str, nivel: str = "municipio") -> str:
+@_segura
+def buscar_lugar(nombre: str, nivel: str = "municipio", municipio: str = "") -> str:
     if (falta := _asegurar_datos()) is not None:
         return _json(falta)
-    return _json(_buscar_lugar(_ejecutor(), nombre, nivel))
+    return _json(_buscar_lugar(_ejecutor(), nombre, nivel, municipio=municipio))
 
 
 @servidor.tool(
@@ -206,6 +292,7 @@ def buscar_lugar(nombre: str, nivel: str = "municipio") -> str:
         "lista todas."
     )
 )
+@_segura
 def describir_tabla(tabla: str = "") -> str:
     if (falta := _asegurar_datos()) is not None:
         return _json(falta)
@@ -219,37 +306,56 @@ def describir_tabla(tabla: str = "") -> str:
 @servidor.tool(
     description=(
         "Ejecuta UNA consulta SELECT de solo lectura (DuckDB con spatial) en un ejecutor sellado (sin red ni "
-        "archivos, con tiempo y filas limitados; devuelve hasta 200 filas). Rechaza todo lo que no sea SELECT sobre "
-        "las tablas públicas. Devuelve columnas, filas, si se truncó y la línea `fuentes` armada por el código "
-        "(cítala tal cual). Prefiere las vistas *_metricas. " + guia.TRAMPAS_CORTAS + " " + guia.ABSTENERSE
+        "archivos, con tiempo y filas limitados; devuelve hasta 200 filas y recorta las celdas enormes: no pidas "
+        "geometrías crudas). Rechaza todo lo que no sea SELECT sobre las tablas públicas. Devuelve columnas, filas, "
+        "si se truncó y la línea `fuentes` armada por el código (cítala tal cual). Prefiere las vistas *_metricas. "
+        + guia.TRAMPAS_CORTAS
+        + " "
+        + guia.ABSTENERSE
     )
 )
+@_segura
 def consultar_sql(sql: str, proposito: str = "") -> str:
     if (falta := _asegurar_datos()) is not None:
         return _json(falta)
-    try:
-        r = _ejecutor().consultar(sql)
-    except (SQLRechazado, SQLFallo) as e:
-        return _json({"error": str(e)})
-    return _json(
-        {
-            "columnas": r.columnas,
-            "filas": [list(f) for f in r.filas],
-            "truncado": r.truncado,
-            "tablas": sorted(r.tablas),
-            "fuentes": linea_fuentes(r.tablas),
-        }
-    )
+    r = _ejecutor().consultar(sql)
+    filas, recorte = filas_para_modelo(r.filas)
+    respuesta: dict = {
+        "columnas": r.columnas,
+        "filas": filas,
+        "truncado": r.truncado or recorte["filas_omitidas"] > 0,
+        "tablas": sorted(r.tablas),
+        "fuentes": linea_fuentes(r.tablas, r.columnas_sql),
+    }
+    avisos = []
+    if r.truncado:
+        avisos.append("Hay más filas que las 200 que se devuelven: agrega filtros, agrupa o usa LIMIT.")
+    if recorte["filas_omitidas"]:
+        avisos.append(
+            f"La respuesta pesaba demasiado: se omitieron {recorte['filas_omitidas']} filas. Pide menos columnas."
+        )
+    if recorte["celdas_recortadas"]:
+        avisos.append(
+            f"{recorte['celdas_recortadas']} celdas eran demasiado grandes y se recortaron (geometrías, listas o "
+            "textos largos): no las uses como dato completo."
+        )
+    if avisos:
+        respuesta["aviso"] = " ".join(avisos)
+    return _json(respuesta)
 
 
 @servidor.tool(
     description=(
         "Genera un mapa coroplético (PNG por omisión, o HTML interactivo) de una consulta SELECT que devuelva una "
-        "columna cvegeo (5 dígitos = municipio, 13 = AGEB) y una columna numérica. Guarda el archivo en la carpeta "
-        "de datos del usuario y DEVUELVE LA RUTA (no la imagen): díselo al usuario. El mapa ya lleva sus fuentes. "
-        "Recuerda que en marginación CONAPO un valor más alto significa menos marginación."
+        "columna cvegeo (5 dígitos = municipio, 13 = AGEB), una fila por zona, y una columna numérica. Guarda el "
+        "archivo en la carpeta de datos del usuario y DEVUELVE LA RUTA (no la imagen): díselo al usuario. El mapa ya "
+        "lleva sus fuentes y la leyenda usa el nombre de la métrica si la columna se llama como en el catálogo. "
+        "En marginación CONAPO un valor más alto significa MENOS marginación: si la columna se llama "
+        "`indice_marginacion` el mapa se pinta al revés (más oscuro = más marginado) y lo rotula; repite el `aviso` "
+        "al usuario. El HTML carga Leaflet y el fondo de OpenStreetMap desde internet al abrirse."
     )
 )
+@_segura
 def hacer_mapa(sql: str, titulo: str, formato: str = "png") -> str:
     if (falta := _asegurar_datos()) is not None:
         return _json(falta)
@@ -257,19 +363,16 @@ def hacer_mapa(sql: str, titulo: str, formato: str = "png") -> str:
         return _json({"error": "formato debe ser 'png' o 'html'"})
     carpeta = carpeta_mapas()
     carpeta.mkdir(parents=True, exist_ok=True)
-    ruta = carpeta / f"mapa_{time.strftime('%Y%m%d-%H%M%S')}.{formato}"
-    try:
-        m = _hacer_mapa(_ejecutor(), sql, titulo, ruta)
-        tablas = validar(sql)[1]
-    except (SQLRechazado, SQLFallo, MapaError) as e:
-        return _json({"error": str(e)})
+    # el sufijo evita que dos mapas pedidos en el mismo segundo se pisen
+    ruta = carpeta / f"mapa_{time.strftime('%Y%m%d-%H%M%S')}_{uuid.uuid4().hex[:6]}.{formato}"
+    m = _hacer_mapa(_ejecutor(), sql, titulo, ruta)
     return _json(
         {
             "ruta": str(m.ruta),
             "poligonos": m.n_poligonos,
             "sin_dato": m.n_sin_dato,
             "aviso": m.aviso,
-            "fuentes": linea_fuentes(tablas),
+            "fuentes": m.fuentes,
         }
     )
 

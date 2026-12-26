@@ -105,3 +105,61 @@ def test_versiones_coinciden():
     assert v == cli.__version__
     assert json.loads((raiz / ".claude-plugin/plugin.json").read_text())["version"] == v
     assert json.loads((raiz / ".claude-plugin/marketplace.json").read_text())["plugins"][0]["version"] == v
+
+
+# ---------- ronda de calidad: errores previsibles sin traceback ----------
+
+
+def test_mapa_sin_cvegeo_da_mensaje_y_no_traceback(db_sintetica, tmp_path, capsys):
+    assert (
+        cli.main(
+            ["--db", str(db_sintetica), "mapa", "SELECT NOM_MUN FROM municipio", "--salida", str(tmp_path / "x.png")]
+        )
+        == 1
+    )
+    assert "cvegeo" in capsys.readouterr().err
+    assert cli.main(["--db", str(db_sintetica), "mapa", "SELECT '", "--salida", str(tmp_path / "x.png")]) == 1
+
+
+def test_sql_con_comilla_sin_cerrar_no_truena(db_sintetica, capsys):
+    assert cli.main(["--db", str(db_sintetica), "sql", 'SELECT "']) == 1
+    assert "Rechazado" in capsys.readouterr().out
+    assert cli.main(["--db", str(db_sintetica), "sql", "SELECT count(*) AS n FROM municipio -- comentario"]) == 0
+
+
+def test_datos_de_otra_entidad_se_rechaza_sin_descargar(tmp_path, monkeypatch, capsys):
+    """Antes: `datos --entidad 09` bajaba la base del Estado de México y decía «Base lista»."""
+    from pregunta_al_censo.datos import base_prearmada
+
+    def no_debe_llamarse(*a, **k):
+        raise AssertionError("no debe descargar nada")
+
+    monkeypatch.setattr(base_prearmada, "obtener_base", no_debe_llamarse)
+    assert cli.main(["datos", "--entidad", "09", "--datos", str(tmp_path)]) == 2
+    assert "Estado de México" in capsys.readouterr().err and list(tmp_path.iterdir()) == []
+
+
+def test_configurar_sobre_json_invalido_no_truena(tmp_path, capsys):
+    ruta = tmp_path / "claude_desktop_config.json"
+    ruta.write_text("{esto no es json")
+    assert cli.main(["configurar", "desktop", "--escribir", str(ruta)]) == 1
+    assert "no es un JSON válido" in capsys.readouterr().err and ruta.read_text() == "{esto no es json"
+
+
+def test_eval_recalcular_sin_fuentes_crudas_explica(db_sintetica, monkeypatch, capsys):
+    from pregunta_al_censo.evaluacion import banco
+
+    def sin_fuentes(ruta):
+        raise FileNotFoundError(2, "No such file", "data/crudo/csv/iter_datos.csv")
+
+    monkeypatch.setattr(banco, "calcular_respuestas", sin_fuentes)
+    assert cli.main(["--db", str(db_sintetica), "eval", "--recalcular"]) == 1
+    assert "--desde-fuentes" in capsys.readouterr().err
+
+
+def test_base_danada_se_dice_en_la_cli(tmp_path):
+    mala = tmp_path / "mx.duckdb"
+    mala.write_bytes(b"basura" * 50)
+    with pytest.raises(SystemExit) as e:
+        cli.main(["--db", str(mala), "sql", "SELECT 1"])
+    assert "no sirve" in str(e.value)

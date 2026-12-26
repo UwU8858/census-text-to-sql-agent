@@ -45,13 +45,15 @@ def test_funciona_y_deja_la_base(tmp_path):
 
 def test_rechaza_checksum_malo_y_no_deja_nada(tmp_path):
     with pytest.raises(BaseNoDisponible, match="SHA-256"):
-        obtener_base(tmp_path, abrir=_abrir_falso(), validar=_sin_validar, fuentes=_fuentes(sha="0" * 64))
+        obtener_base(tmp_path, abrir=_abrir_falso(), validar=_sin_validar, fuentes=_fuentes(sha="0" * 64), esperas=())
     assert list(tmp_path.iterdir()) == []
 
 
 def test_rechaza_archivo_alterado(tmp_path):
     with pytest.raises(BaseNoDisponible):
-        obtener_base(tmp_path, abrir=_abrir_falso(CONTENIDO[:-1] + b"X"), validar=_sin_validar, fuentes=_fuentes())
+        obtener_base(
+            tmp_path, abrir=_abrir_falso(CONTENIDO[:-1] + b"X"), validar=_sin_validar, fuentes=_fuentes(), esperas=()
+        )
     assert not (tmp_path / "mx.duckdb").exists()
 
 
@@ -164,3 +166,34 @@ def test_la_base_bajada_recibe_las_vistas_del_catalogo_actual(tmp_path, monkeypa
     monkeypatch.setattr("pregunta_al_censo.catalogo.crear_vistas", lambda con: vistas.append("ok") or [])
     paquete_datos.preparar_todo("15", tmp_path, log=lambda *a: None)
     assert vistas == ["ok"]
+
+
+def test_armar_desde_fuentes_no_destruye_la_base_anterior_si_falla(tmp_path, monkeypatch):
+    """Antes: se escribía directo sobre mx.duckdb; una falla a medias dejaba una base inservible que se reportaba «lista»."""
+    import duckdb
+
+    from pregunta_al_censo.datos import construir_base
+
+    (tmp_path / "mx.duckdb").write_bytes(b"base anterior")
+
+    def construir_falso(cve_ent, datos, destino=None, log=print):
+        con = duckdb.connect(str(destino))
+        con.sql("CREATE TABLE municipio AS SELECT '15001' AS cvegeo, 'Alfa' AS NOM_MUN, 10 AS POBTOT")
+        con.close()
+        return destino
+
+    monkeypatch.setattr(paquete_datos, "descargar_todo", lambda *a, **k: tmp_path)
+    monkeypatch.setattr(construir_base, "construir", construir_falso)
+    monkeypatch.setattr(paquete_datos, "verificar", lambda con: [("prueba", False, "falla a propósito")])
+    with pytest.raises(RuntimeError, match="integridad"):
+        paquete_datos.preparar_todo("15", tmp_path, log=lambda *a: None, desde_fuentes=True, regenerar_catalogo=False)
+    assert (tmp_path / "mx.duckdb").read_bytes() == b"base anterior"
+    assert not (tmp_path / "mx.duckdb.construyendo").exists()
+    # y si las pruebas pasan, la nueva reemplaza a la anterior, ya con sus vistas y su huella
+    monkeypatch.setattr(paquete_datos, "verificar", lambda con: [("prueba", True, "")])
+    ruta = paquete_datos.preparar_todo(
+        "15", tmp_path, log=lambda *a: None, desde_fuentes=True, regenerar_catalogo=False
+    )
+    con = duckdb.connect(str(ruta), read_only=True)
+    assert con.sql("SELECT poblacion_total FROM municipio_metricas").fetchall() == [(10,)]
+    con.close()

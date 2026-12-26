@@ -31,20 +31,24 @@ def datos(tmp_path, db_sintetica, monkeypatch):
     """Carpeta de datos del usuario con la base sintética como mx.duckdb."""
     shutil.copy(db_sintetica, tmp_path / "mx.duckdb")
     monkeypatch.setenv("PREGUNTA_AL_CENSO_DATOS", str(tmp_path))
-    servidor_mcp._EJECUTOR.clear()
+    monkeypatch.setattr(servidor_mcp, "PREP", servidor_mcp.Preparacion())
+    servidor_mcp._cerrar_ejecutores()
+    servidor_mcp._REVISION.clear()
     yield tmp_path
-    for e in servidor_mcp._EJECUTOR.values():
-        e.cerrar()
-    servidor_mcp._EJECUTOR.clear()
+    servidor_mcp._cerrar_ejecutores()
+    servidor_mcp._REVISION.clear()
 
 
 @pytest.fixture()
 def sin_datos(tmp_path, monkeypatch):
     monkeypatch.setenv("PREGUNTA_AL_CENSO_DATOS", str(tmp_path))
-    servidor_mcp._EJECUTOR.clear()
+    servidor_mcp._cerrar_ejecutores()
+    servidor_mcp._REVISION.clear()
     nueva = servidor_mcp.Preparacion()
     monkeypatch.setattr(servidor_mcp, "PREP", nueva)
-    return tmp_path
+    yield tmp_path
+    servidor_mcp._cerrar_ejecutores()
+    servidor_mcp._REVISION.clear()
 
 
 def llamar(nombre: str, args: dict | None = None):
@@ -112,12 +116,12 @@ def test_estado_con_datos(datos):
     assert "ya está lista" in llamar("preparar_datos")["mensaje"]
 
 
-def test_primera_vez_avisa_el_peso_y_descarga_sola(sin_datos, monkeypatch):
+def test_primera_vez_avisa_el_peso_y_descarga_sola(sin_datos, monkeypatch, db_sintetica):
     pasos = []
 
     def falsa(log):
         log("descargando (falso)")
-        (sin_datos / "mx.duckdb").write_bytes(b"x" * 10)
+        shutil.copy(db_sintetica, sin_datos / "mx.duckdb")
         pasos.append(1)
 
     monkeypatch.setattr(
@@ -194,3 +198,165 @@ def test_configurar_escribe_sin_perder_lo_existente(tmp_path):
     cfg = json.loads(ruta.read_text())
     assert set(cfg["mcpServers"]) == {"otro", "censo"} and cfg["tema"] == 1
     assert ruta.with_suffix(".json.bak").exists()
+
+
+# ---------- ronda de calidad ----------
+
+
+def llamar_varias(pedidos: list[tuple[str, dict]], params: StdioServerParameters | None = None) -> list:
+    """Lanza todas las llamadas A LA VEZ (asyncio.gather), como hace un cliente MCP con herramientas en paralelo."""
+
+    async def _():
+        async with Client(params or servidor) as c:
+            resultados: list = [None] * len(pedidos)
+
+            async def una(i, nombre, args):
+                try:
+                    r = await c.call_tool(nombre, args)
+                    resultados[i] = json.loads(r.content[0].text)
+                except Exception as e:  # noqa: BLE001 - la prueba cuenta los fallos
+                    resultados[i] = {"excepcion": f"{type(e).__name__}: {e}"}
+
+            async with anyio.create_task_group() as tg:
+                for i, (nombre, args) in enumerate(pedidos):
+                    tg.start_soon(una, i, nombre, args)
+            return resultados
+
+    return anyio.run(_)
+
+
+def test_llamadas_paralelas_por_stdio_no_se_mezclan(datos):
+    """Simulación de los probadores en corto. Antes, con 40 llamadas: 51 errores, 18 vacías y 4 de OTRA consulta."""
+    params = StdioServerParameters(
+        command=sys.executable,
+        args=["-m", "pregunta_al_censo", "mcp"],
+        env={"PREGUNTA_AL_CENSO_DATOS": str(datos), "PATH": "/usr/bin:/bin"},
+    )
+    pedidos = []
+    for i in range(60):
+        if i % 6 == 4:
+            pedidos.append(("buscar_lugar", {"nombre": "Beta"}))
+        elif i % 6 == 5:
+            pedidos.append(("describir_tabla", {"tabla": "municipio"}))
+        else:
+            pedidos.append(("consultar_sql", {"sql": f"SELECT {i} AS marca, count(*) AS n FROM municipio"}))
+    pedidos.append(("hacer_mapa", {"sql": "SELECT cvegeo, POBTOT AS pct_x FROM municipio", "titulo": "A"}))
+    pedidos.append(("hacer_mapa", {"sql": "SELECT cvegeo, POBFEM AS pct_y FROM municipio", "titulo": "B"}))
+    res = llamar_varias(pedidos, params)
+    malos = []
+    for i, ((nombre, _), r) in enumerate(zip(pedidos, res, strict=True)):
+        if nombre == "consultar_sql":
+            bien = r.get("filas") == [[i, 3]]
+        elif nombre == "buscar_lugar":
+            bien = [c["cvegeo"] for c in r.get("candidatos", [])] == ["15002"]
+        elif nombre == "describir_tabla":
+            bien = r.get("tabla") == "municipio"
+        else:
+            bien = r.get("poligonos") == 3
+        if not bien:
+            malos.append((i, nombre, r))
+    assert not malos, malos[:3]
+    assert res[-1]["ruta"] != res[-2]["ruta"]  # dos mapas en el mismo segundo no se pisan
+
+
+def test_una_base_con_vistas_viejas_se_actualiza_sola(datos):
+    """Antes: una base ya descargada servía para siempre las vistas con la fórmula vieja y decía «lista»."""
+    import duckdb
+
+    con = duckdb.connect(str(datos / "mx.duckdb"))
+    con.sql("CREATE OR REPLACE VIEW municipio_metricas AS SELECT cvegeo, 2700.0 AS pct_mujeres FROM municipio")
+    con.sql("DROP TABLE pac_meta")  # como la base publicada antes de que existiera la huella
+    con.close()
+    servidor_mcp._REVISION.clear()
+    r = llamar("consultar_sql", {"sql": "SELECT pct_mujeres FROM municipio_metricas WHERE cvegeo = '15001'"})
+    assert r["filas"] == [[52.0]]
+    e = llamar("estado_datos")
+    assert e["estado"] == "lista" and "versión anterior" in " ".join(e["bitacora_reciente"])
+
+
+def test_base_danada_se_dice_y_se_puede_reparar(datos, db_sintetica, monkeypatch):
+    """Antes: «lista», «no hace falta descargar nada» y luego IOException sin atrapar en cada herramienta."""
+    (datos / "mx.duckdb").write_bytes(b"esto no es una base de datos" * 100)
+    servidor_mcp._REVISION.clear()
+    e = llamar("estado_datos")
+    assert e["estado"] == "dañada" and "preparar_datos" in e["mensaje"]
+    for nombre, args in (
+        ("consultar_sql", {"sql": "SELECT 1"}),
+        ("buscar_lugar", {"nombre": "Alfa"}),
+        ("describir_tabla", {"tabla": "municipio"}),
+        ("hacer_mapa", {"sql": "SELECT cvegeo, POBTOT FROM municipio", "titulo": "x"}),
+    ):
+        assert llamar(nombre, args)["estado"] == "dañada", nombre
+
+    def falsa(log):
+        shutil.copy(db_sintetica, datos / "mx.duckdb")
+
+    monkeypatch.setattr(
+        servidor_mcp.PREP, "iniciar", lambda fabrica=None: servidor_mcp.Preparacion.iniciar(servidor_mcp.PREP, falsa)
+    )
+    assert llamar("preparar_datos")["arranco_ahora"] is True
+    servidor_mcp.PREP.hilo.join(5)
+    assert llamar("estado_datos")["estado"] == "lista"
+    assert llamar("consultar_sql", {"sql": "SELECT count(*) FROM municipio"})["filas"] == [[3]]
+
+
+def test_sql_roto_devuelve_un_error_que_el_modelo_puede_leer(datos):
+    for malo in ('SELECT "', "SELECT 'Atizapán", "SELECT 1 /*"):
+        r = llamar("consultar_sql", {"sql": malo})
+        assert "No se pudo analizar" in r["error"] and "\x1b" not in r["error"]
+        assert "error" in llamar("hacer_mapa", {"sql": malo, "titulo": "x"})
+    assert llamar("consultar_sql", {"sql": "SELECT count(*) AS n FROM municipio -- cuántos"})["filas"] == [[3]]
+
+
+def test_la_respuesta_tiene_tope_de_tamano(datos):
+    """Antes: SELECT * FROM municipio devolvía 17 MB (geometrías como bytes) y repeat() 30 MB en una celda."""
+    r = llamar("consultar_sql", {"sql": "SELECT * FROM municipio"})
+    assert len(json.dumps(r)) < 20_000 and "recortaron" in r["aviso"]
+    assert any(isinstance(v, str) and v.startswith("<binario") for v in r["filas"][0])
+    r = llamar("consultar_sql", {"sql": "SELECT repeat('x', 500000) AS x, cvegeo FROM municipio"})
+    assert len(json.dumps(r)) < 20_000 and "recortado" in r["filas"][0][0]
+    cruz = "SELECT a.NOM_MUN || repeat('y', 1500) AS t FROM municipio a, municipio b, municipio c, municipio d"
+    r = llamar("consultar_sql", {"sql": cruz})  # 81 filas de 1,500 letras: pasa el tope total
+    assert r["truncado"] and len(json.dumps(r)) < 80_000 and "omitieron" in r["aviso"]
+
+
+def test_json_valido_con_nan_infinito_y_decimales(datos):
+    sql = "SELECT 'nan'::DOUBLE AS a, 'inf'::DOUBLE AS b, 1.50::DECIMAL(5,2) AS c, DATE '2020-03-15' AS d FROM entidad"
+    r = llamar("consultar_sql", {"sql": sql})
+    assert r["filas"] == [["NaN", "Infinity", 1.5, "2020-03-15"]]
+
+
+def test_las_fuentes_no_citan_de_mas(datos):
+    r = llamar("consultar_sql", {"sql": "SELECT cvegeo, pct_mujeres FROM municipio_metricas"})
+    assert "DENUE" not in r["fuentes"] and "CONAPO, Índice" not in r["fuentes"] and "Censo" in r["fuentes"]
+    r = llamar(
+        "consultar_sql", {"sql": "SELECT cvegeo, consultorios_medicos, indice_marginacion FROM municipio_metricas"}
+    )
+    assert "DENUE 11/2026" in r["fuentes"] and "CONAPO, Índice de marginación 2020 (CC BY 4.0)" in r["fuentes"]
+    r = llamar("consultar_sql", {"sql": "SELECT * FROM municipio_metricas"})
+    assert "DENUE" in r["fuentes"] and "CONAPO, Índice" in r["fuentes"]
+    r = llamar(
+        "consultar_sql", {"sql": "WITH municipio AS (SELECT * FROM municipio) SELECT sum(POBTOT) FROM municipio"}
+    )
+    assert r["tablas"] == ["municipio"] and r["fuentes"].startswith("Fuente: INEGI")
+
+
+def test_mapa_por_el_servidor_cita_denue_y_avisa_marginacion(datos):
+    r = llamar("hacer_mapa", {"sql": "SELECT cvegeo, consultorios_medicos FROM municipio_metricas", "titulo": "C"})
+    assert "DENUE" in r["fuentes"]
+    r = llamar("hacer_mapa", {"sql": "SELECT cvegeo, indice_marginacion FROM municipio_metricas", "titulo": "M"})
+    assert "MENOS marginación" in r["aviso"]
+    r = llamar("hacer_mapa", {"sql": "SELECT a.cvegeo, b.POBTOT FROM municipio a, municipio b", "titulo": "dup"})
+    assert "varias filas" in r["error"]
+
+
+def test_buscar_metricas_avisa_lo_que_no_existe(datos):
+    r = llamar("buscar_metricas", {"texto": "ingreso promedio"})
+    assert "PO2SM" in " ".join(r["avisos"])
+    assert "avisos" in llamar("buscar_metricas", {"texto": "xyzzy"})
+    assert llamar("buscar_metricas", {"texto": "sin internet"})["resultados"][0]["id"] == "pct_viviendas_internet"
+
+
+def test_la_guia_precisa_que_no_hay_ingreso_en_pesos():
+    assert "ingreso en pesos" in guia.ABSTENERSE and "PO2SM" in guia.ABSTENERSE
+    assert "NOT agrupada" in guia.TRAMPAS_CORTAS
