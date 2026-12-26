@@ -1,5 +1,10 @@
 # DESIGN.md: arquitectura del agente
 
+> **Nota (dic-2026).** Este es el documento de diseño original (fase 0). El camino principal terminó siendo un
+> servidor MCP que usa la IA del usuario (`servidor_mcp.py`), no un agente propio: la herramienta `responder` existe
+> solo en el agente opcional de API (`agente.py`). El ejecutor sellado hoy corre en un proceso aparte que se puede
+> matar (`EjecutorAislado`). El estado real está en el [README](README.md).
+
 ## Idea en una frase
 
 El usuario pregunta en español. El agente:

@@ -1,5 +1,9 @@
 # PLAN.md: fases, tiempo, costo y riesgos
 
+> **Nota (dic-2026).** Este es el plan original (fase 0). La corrida con Claude ya se hizo, pero con `claude -p` y
+> el servidor MCP en vez de la API de pago: 19/20 en ajuste y 32/32 en reservadas (ver README). No se hicieron las
+> «10 preguntas nuevas tras congelar», la comparación entre modelos ni el commit de congelamiento con su hash.
+
 ## Fases para construir
 
 Cada fase termina con algo que funciona y con pruebas en verde.

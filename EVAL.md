@@ -1,5 +1,11 @@
 # EVAL.md: cómo se mide cuánto acierta el agente
 
+> **Nota (dic-2026).** Este es el documento de diseño original (fase 0). Lo construido difiere en tres puntos: el
+> calificador vive en `src/pregunta_al_censo/evaluacion/calificador.py` (no en `evals/calificador.py`); con el
+> servidor MCP el modelo no cierra con una herramienta `responder`, sino con una respuesta final con esquema JSON
+> (`responder` existe solo en el agente opcional de API); y las «10 preguntas nuevas tras congelar» y el hash del
+> commit de congelamiento no se hicieron. El estado real y los resultados están en el [README](README.md).
+
 ## Principios
 
 1. **Ninguna respuesta correcta se escribe a mano.** Cada pregunta trae una **consulta de referencia**. El script `evals/calcular_respuestas.py` la ejecuta sobre la base congelada y guarda la respuesta en `evals/respuestas.json`, con:
