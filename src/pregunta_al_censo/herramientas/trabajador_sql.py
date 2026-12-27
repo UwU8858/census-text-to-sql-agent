@@ -12,8 +12,44 @@ import threading
 import time
 
 
+def _memoria_mb_windows() -> float | None:
+    """Memoria residente (working set) de este proceso en Windows, con la API del sistema y sin dependencias."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class Contadores(ctypes.Structure):
+            _fields_ = [
+                ("cb", wintypes.DWORD),
+                ("PageFaultCount", wintypes.DWORD),
+                ("PeakWorkingSetSize", ctypes.c_size_t),
+                ("WorkingSetSize", ctypes.c_size_t),
+                ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                ("PagefileUsage", ctypes.c_size_t),
+                ("PeakPagefileUsage", ctypes.c_size_t),
+            ]
+
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]
+        k32.GetCurrentProcess.restype = wintypes.HANDLE
+        leer = k32.K32GetProcessMemoryInfo
+        leer.argtypes = [wintypes.HANDLE, ctypes.POINTER(Contadores), wintypes.DWORD]
+        leer.restype = wintypes.BOOL
+        c = Contadores()
+        c.cb = ctypes.sizeof(Contadores)
+        if not leer(k32.GetCurrentProcess(), ctypes.byref(c), c.cb):
+            return None
+        return c.WorkingSetSize / 1e6
+    except (ImportError, OSError, AttributeError, ValueError):
+        return None
+
+
 def _memoria_mb() -> float | None:
-    """Memoria residente de este proceso, en MB. ``None`` donde no se puede medir sin dependencias (Windows)."""
+    """Memoria residente de este proceso, en MB. ``None`` solo si el sistema no deja medirla."""
+    if os.name == "nt":
+        return _memoria_mb_windows()
     try:
         with open("/proc/self/statm", encoding="ascii") as f:
             return int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE") / 1e6
@@ -66,7 +102,16 @@ def main(argv: list[str]) -> int:
             if pedido["op"] == "columnas":
                 respuesta = ("ok", ej.columnas_de(pedido["tabla"]))
             else:
-                respuesta = ("ok", ej.consultar(pedido["sql"], pedido["max_filas"], pedido["validar"]))
+                respuesta = (
+                    "ok",
+                    ej.consultar(
+                        pedido["sql"],
+                        pedido["max_filas"],
+                        pedido["validar"],
+                        pedido.get("max_celda"),
+                        pedido.get("max_total"),
+                    ),
+                )
         except SQLRechazado as e:
             respuesta = ("error", "SQLRechazado", str(e))
         except SQLFallo as e:

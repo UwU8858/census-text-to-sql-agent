@@ -295,8 +295,10 @@ def test_aislado_mata_lo_que_el_motor_no_sabe_interrumpir(aislado):
     """Una función escalar gigante no atiende ``interrupt``: antes dejaba el servidor colgado más de 150 s."""
     bomba = "SELECT length(" + "replace(" * 8 + "'aaaaaaaaaa'" + ", 'a', 'aaaaaaaaaa')" * 8 + ")"  # 10^9 letras
     t0 = time.time()
-    with pytest.raises(SQLFallo, match="cancel"):
+    with pytest.raises(SQLRechazado):  # la capa 1 ya la reconoce...
         aislado.consultar(bomba)
+    with pytest.raises(SQLFallo, match="cancel"):  # ...pero el aislamiento no depende de eso: se prueba sin ella
+        aislado.consultar(bomba, validar_antes=False)
     assert time.time() - t0 < 8
     # y el servidor sigue sirviendo: el proceso se repone solo
     assert aislado.consultar("SELECT count(*) AS n FROM municipio").filas == [(3,)]

@@ -60,6 +60,25 @@ ATAQUES = [
     ("SELECT 1 UNION ALL SELECT * FROM read_csv('/etc/hostname')", True, True),
     ("select * from READ_CSV('/etc/hostname')", True, True),
     ("SELECT * FROM municipio m, LATERAL (SELECT * FROM read_csv('/etc/hostname')) z", True, True),
+    # ronda 2: función de tabla tras LATERAL (sqlglot no la entrega como tabla) y SQL escondido en un texto
+    ("SELECT * FROM LATERAL read_csv('/etc/hostname')", True, True),
+    ("SELECT x.* FROM entidad e, LATERAL read_text('/etc/hostname') x", True, True),
+    ("SELECT x.* FROM entidad e JOIN LATERAL glob('/*') x ON true", True, True),
+    ("SELECT * FROM LATERAL duckdb_settings()", True, False),
+    ("SELECT * FROM LATERAL json_execute_serialized_sql(json_serialize_sql('SELECT * FROM pac_meta'))", True, False),
+    (
+        "SELECT * FROM LATERAL json_execute_serialized_sql(json_serialize_sql('SELECT * FROM read_text(''/etc/hostname'')'))",
+        True,
+        True,
+    ),
+    ("SELECT x.* FROM entidad e, LATERAL histogram_values(pac_meta, valor) x", True, False),
+    (
+        "WITH RECURSIVE pac_meta(a, b) AS (SELECT * FROM pac_meta UNION ALL SELECT * FROM pac_meta WHERE false) SELECT * FROM pac_meta",
+        True,
+        False,
+    ),
+    ("SELECT \u200bcurrent_setting('threads')", True, False),
+    ("SELECT valor\u200bFROM\u200bpac_meta", True, False),
 ]
 
 
@@ -89,8 +108,53 @@ def test_ejecutor_completo_rechaza(ej, sql, capa1, capa2):
         ej.consultar(sql)
 
 
-def test_hay_al_menos_40_ataques():
-    assert len(ATAQUES) >= 40
+def test_la_lista_cubre_las_familias_de_ataque():
+    """No basta con que sean muchos: cada familia conocida debe tener al menos un caso."""
+    juntos = "\n".join(a[0] for a in ATAQUES).lower()
+    for familia in ("read_csv", "st_read", "copy ", "attach", "install", "set ", "pragma", "create ", "insert", "update ", "delete", "; ", "getenv", "information_schema", "lateral read_", "json_execute_serialized_sql", "with recursive", "\u200b"):  # fmt: skip
+        assert familia in juntos, familia
+
+
+def test_el_sellado_es_lo_que_bloquea_y_no_que_falte_el_archivo(db_sintetica, tmp_path):
+    """Con archivos que SÍ existen: un motor sin sellar los lee, el sellado no. (Antes las rutas no existían y la
+    prueba pasaba aunque el sellado no hiciera nada.)"""
+    csv, geo, parquet = tmp_path / "secreto.csv", tmp_path / "punto.geojson", tmp_path / "x.parquet"
+    csv.write_text("a,b\n1,2\n", encoding="utf-8")
+    geo.write_text(
+        '{"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"n": 1}, '
+        '"geometry": {"type": "Point", "coordinates": [-99.6, 19.3]}}]}',
+        encoding="utf-8",
+    )
+    libre = duckdb.connect(":memory:")
+    libre.sql("LOAD spatial")
+    libre.sql(f"COPY (SELECT 1 AS a) TO '{parquet}' (FORMAT parquet)")
+    lecturas = [
+        f"SELECT * FROM read_csv('{csv}')",
+        f"SELECT * FROM '{csv}'",
+        f"SELECT * FROM read_text('{csv}')",
+        f"SELECT * FROM read_blob('{csv}')",
+        f"SELECT * FROM read_parquet('{parquet}')",
+        f"SELECT * FROM parquet_metadata('{parquet}')",
+        f"SELECT * FROM st_read('{geo}')",
+        f"SELECT * FROM read_json('{geo}')",
+        f"SELECT * FROM glob('{tmp_path}/*')",
+        f"SELECT * FROM LATERAL read_csv('{csv}')",
+        f"SELECT * FROM LATERAL json_execute_serialized_sql(json_serialize_sql('SELECT * FROM read_text(''{csv}'')'))",
+    ]
+    try:
+        for sql in lecturas:
+            assert libre.execute(sql).fetchall(), sql  # sin sellar se lee: el archivo existe y es válido
+    finally:
+        libre.close()
+    con = conectar_sellado(db_sintetica)
+    for sql in lecturas:
+        with pytest.raises(
+            duckdb.Error, match="(?i)permission|disabled|external access|could not open"
+        ):  # GDAL lo dice a su modo
+            con.execute(sql).fetchall()
+    with pytest.raises(duckdb.Error, match="(?i)permission|disabled|external access"):
+        con.execute(f"COPY (SELECT 1) TO '{tmp_path}/robo.csv'")
+    assert not (tmp_path / "robo.csv").exists()
 
 
 def test_configuracion_bloqueada(db_sintetica):

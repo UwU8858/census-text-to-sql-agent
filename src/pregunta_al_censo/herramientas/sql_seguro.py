@@ -1,7 +1,10 @@
 """Ejecutor de SQL de solo lectura, en dos capas independientes.
 
-Capa 1: análisis con sqlglot (una sola sentencia SELECT, solo tablas publicadas, sin funciones
-        que lean archivos o red, sin funciones que fabriquen valores gigantes).
+Capa 1: análisis del texto, con dos analizadores que deben estar de acuerdo: sqlglot (una sola sentencia SELECT,
+        solo tablas publicadas, sin funciones de tabla, sin funciones que lean archivos, red o configuración) y el
+        analizador del propio DuckDB (``json_serialize_sql``), que dice qué tablas y funciones ve el motor en el
+        texto que de verdad se va a ejecutar. Si los dos leen distinto (espacios invisibles, comentarios), manda
+        el motor. El tope a las funciones que fabrican valores gigantes es un complemento, no una defensa.
 Capa 2: motor DuckDB sellado (base ``read_only``, ``enable_external_access=false`` y configuración
         bloqueada), con límite de tiempo y de filas.
 
@@ -16,6 +19,7 @@ Hay dos ejecutores con la misma interfaz:
 from __future__ import annotations
 
 import atexit
+import json
 import os
 import pickle
 import re
@@ -23,7 +27,9 @@ import struct
 import subprocess
 import sys
 import threading
+import unicodedata
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 import duckdb
@@ -31,6 +37,7 @@ import sqlglot
 from sqlglot import exp
 from sqlglot.optimizer.scope import traverse_scope
 
+from ..catalogo import TABLA_META
 from ..esquema import TABLAS_AUXILIARES, TABLAS_VISIBLES
 
 MAX_FILAS_MODELO = 200
@@ -50,32 +57,49 @@ class SQLFallo(Exception):
     """El motor falló o excedió sus límites (capa 2)."""
 
 
-# Funciones que leen archivos, red o el sistema, o que revelan configuración.
+# Funciones que leen archivos, red o el sistema, que revelan configuración o que ejecutan SQL guardado en un texto.
 _FUNCION_PROHIBIDA = re.compile(
     r"^(read_.*|.*_scan|st_read.*|st_drivers|glob|query|query_table|sniff_.*|getenv|current_setting|"
     r"duckdb_.*|pragma_.*|parquet_.*|json_read.*|http.*|load_extension|install_extension|"
     r"write_.*|copy_.*|export_.*|which_secret|list_files|file_.*|from_.*file.*|shapefile.*|"
     r"st_write|st_readosm|st_readshp|iceberg_.*|delta_.*|excel.*|sqlite_.*|postgres_.*|mysql_.*|"
-    r"checkpoint|force_checkpoint|enable_.*|disable_.*|set_.*|reset_.*|nextval|currval|setval)$",
+    r"checkpoint|force_checkpoint|enable_.*|disable_.*|set_.*|reset_.*|nextval|currval|setval|"
+    # SQL escondido en un texto y funciones que hablan del motor, de la sesión o del sistema
+    r"json_execute.*|json_serialize.*|json_deserialize.*|.*serialized.*|sql_auto_complete|"
+    r"current_(database|schema|schemas|catalog|query|query_id|connection_id|transaction_id|role|user)|"
+    r"session_user|user|pg_.*|has_.*_privilege|inet_.*|in_search_path|txid_current|setseed|sleep_ms|getvariable|"
+    r"__.*|.*external_resource.*|.*grammar_extension|parse_duckdb_log_message|truncate_duckdb_logs|"
+    r"test_all_types|test_vector_types|repeat_row|summary|python_map_function|arrow_scan.*|histogram_values|"
+    r"st_generatepoints|rtree_index_dump|import_database|add_parquet_key|storage_info|table_info|database_list|"
+    r"database_size|metadata_info|show_.*|user_agent|platform|extension_versions)$",
     re.IGNORECASE,
 )
+# Lo único que puede ir en FROM además de tablas, subconsultas y VALUES.
+_FUNCIONES_DE_TABLA_PERMITIDAS = {"unnest"}
 # Funciones que fabrican una lista o un texto del tamaño que se les pida: con un número enorme agotan la memoria
-# en una sola fila, donde el motor no atiende ``interrupt``.
-_AMPLIFICADORAS = {
-    "repeat",
-    "pad",
-    "lpad",
-    "rpad",
-    "range",
-    "generate_series",
-    "list_resize",
-    "array_resize",
-    "bar",
-    "bitstring",
-    "space",
+# en una sola fila, donde el motor no atiende ``interrupt``. Para cada una, qué argumentos son contenido (los
+# demás son tamaños). La lista no pretende ser completa: lo que de verdad frena a una consulta que fabrica
+# valores gigantes es el proceso aparte con su tope de tiempo y de memoria (``EjecutorAislado``).
+_AMPLIFICADORAS: dict[str, tuple[int, ...]] = {
+    "repeat": (0,),
+    "pad": (0, 2),
+    "lpad": (0, 2),
+    "rpad": (0, 2),
+    "range": (),
+    "generate_series": (),
+    "list_resize": (0, 2),
+    "array_resize": (0, 2),
+    "bar": (0, 1, 2),
+    "bitstring": (0,),
+    "space": (),
 }
+MAX_ANCHO_FORMATO = 10_000  # ancho máximo que puede pedir un formato de printf o format
 # Una CTE con nombre de objeto del sistema es la forma de esconder su lectura: no se permite.
 _NOMBRE_DE_SISTEMA = re.compile(r"^(duckdb_|pg_|sqlite_|pragma_|information_schema|temp\b|system\b)", re.IGNORECASE)
+# Categorías Unicode que no se aceptan en el SQL: espacios que no son el espacio normal, separadores de línea,
+# caracteres de formato (ancho cero, marcas de dirección) y de control. DuckDB toma varios como espacio en blanco
+# y sqlglot como letras de un nombre: con uno delante, cada analizador lee un nombre distinto.
+_CATEGORIAS_INVISIBLES = {"Zs", "Zl", "Zp", "Cf", "Cc", "Co", "Cs", "Cn"}
 _TIPOS_PROHIBIDOS = (
     exp.Insert,
     exp.Update,
@@ -119,6 +143,7 @@ def _analizar(sql: str) -> list[exp.Expression]:
         raise SQLRechazado("Carácter nulo en el SQL")
     if len(sql) > MAX_SQL:
         raise SQLRechazado(f"SQL demasiado largo ({len(sql):,} caracteres; el máximo es {MAX_SQL:,})")
+    _sin_invisibles(sql)
     try:
         sentencias = sqlglot.parse(sql, read="duckdb")
     except sqlglot.errors.SqlglotError as e:
@@ -127,6 +152,17 @@ def _analizar(sql: str) -> list[exp.Expression]:
         raise SQLRechazado(f"No se pudo analizar el SQL ({type(e).__name__})") from e
     # un «; -- comentario» final llega como una sentencia Semicolon sin contenido
     return [s for s in sentencias if s is not None and not isinstance(s, exp.Semicolon)]
+
+
+def _sin_invisibles(sql: str) -> None:
+    for i, c in enumerate(sql):
+        if " " <= c <= "~" or c in "\t\n\r":
+            continue
+        if unicodedata.category(c) in _CATEGORIAS_INVISIBLES:
+            raise SQLRechazado(
+                f"Carácter invisible o de control no permitido (U+{ord(c):04X}) en la posición {i}: "
+                "escribe el SQL con espacios y saltos de línea normales"
+            )
 
 
 def _nombre_funcion(nodo: exp.Expression) -> str:
@@ -145,12 +181,62 @@ def _referencias_a_cte(arbol: exp.Expression) -> set[int]:
         for t in alcance.tables:
             if not t.args.get("db") and not t.args.get("catalog") and t.name.lower() in ctes:
                 refs.add(id(t))
-    return refs
+    return refs - _autorreferencias_reales(arbol)
 
 
-def validar(sql: str, tablas_permitidas: set[str] | None = None) -> tuple[exp.Expression, set[str]]:
-    """Capa 1. Devuelve (árbol, tablas reales usadas) o lanza ``SQLRechazado``."""
+def _autorreferencias_reales(arbol: exp.Expression) -> set[int]:
+    """Nodos ``Table`` que nombran a la CTE dentro de la que están y que el motor resuelve contra la tabla real.
+
+    Dentro de su propia definición, el nombre de una CTE solo se refiere a ella misma en el término recursivo
+    (el lado derecho del UNION de una ``WITH RECURSIVE``). En el ancla, y en toda CTE que no es recursiva, el
+    motor busca una tabla real con ese nombre: esas referencias no quedan exentas de la lista de tablas.
+    """
+    reales: set[int] = set()
+    for cte in arbol.find_all(exp.CTE):
+        nombre = (cte.alias_or_name or "").lower()
+        cuerpo = cte.this
+        con = cte.parent
+        recursiva = isinstance(con, exp.With) and bool(con.args.get("recursive"))
+        if recursiva and isinstance(cuerpo, exp.SetOperation):
+            zona = cuerpo.this  # el ancla
+        else:
+            zona = cuerpo
+        if zona is None:
+            continue
+        for t in zona.find_all(exp.Table):
+            if t.name.lower() == nombre and not t.args.get("db") and not t.args.get("catalog"):
+                reales.add(id(t))
+    return reales
+
+
+@lru_cache(maxsize=1)
+def _objetos_del_sistema() -> frozenset[str]:
+    """Nombres de las tablas y vistas internas del motor que se alcanzan sin escribir un esquema."""
+    con = duckdb.connect(":memory:")
+    try:
+        filas = con.execute(
+            "SELECT view_name FROM duckdb_views() WHERE schema_name <> 'information_schema' "
+            "UNION SELECT table_name FROM duckdb_tables()"
+        ).fetchall()
+    finally:
+        con.close()
+    return frozenset(f[0].lower() for f in filas)
+
+
+def _reservados(extra: set[str] | frozenset[str] | None = None) -> set[str]:
+    """Nombres que una CTE no puede usar: los de objetos reales que no están publicados."""
+    return set(_objetos_del_sistema()) | {TABLA_META.lower()} | {n.lower() for n in (extra or ())}
+
+
+def validar(
+    sql: str, tablas_permitidas: set[str] | None = None, reservados: set[str] | frozenset[str] | None = None
+) -> tuple[exp.Expression, set[str]]:
+    """Capa 1. Devuelve (árbol, tablas reales usadas) o lanza ``SQLRechazado``.
+
+    ``reservados``: nombres de objetos de la base que no están publicados (los conoce el ejecutor al abrirla).
+    """
     permitidas = tablas_permitidas or _tablas_permitidas()
+    prohibidos_cte = _reservados(reservados) - permitidas
     sentencias = _analizar(sql)
     if len(sentencias) != 1:
         raise SQLRechazado("Solo se permite una sentencia")
@@ -158,27 +244,33 @@ def validar(sql: str, tablas_permitidas: set[str] | None = None) -> tuple[exp.Ex
     if not isinstance(arbol, exp.Query):
         raise SQLRechazado(f"Solo se permite SELECT (llegó {type(arbol).__name__})")
     try:
-        return arbol, _revisar(arbol, permitidas)
+        usadas = _revisar(arbol, permitidas, prohibidos_cte)
     except RecursionError as e:
         raise SQLRechazado("SQL demasiado anidado") from e
+    # segunda opinión: lo que ve el analizador del motor en ese mismo texto
+    usadas |= revisar_con_el_motor(sql, permitidas, prohibidos_cte)
+    return arbol, usadas
 
 
-def _revisar(arbol: exp.Expression, permitidas: set[str]) -> set[str]:
+def _revisar(arbol: exp.Expression, permitidas: set[str], prohibidos_cte: set[str]) -> set[str]:
     for nodo in arbol.walk():
         if isinstance(nodo, _TIPOS_PROHIBIDOS):
             raise SQLRechazado(f"Sentencia no permitida: {type(nodo).__name__}")
         if isinstance(nodo, (exp.Into,)):
             raise SQLRechazado("SELECT ... INTO no está permitido")
+        if isinstance(nodo, exp.Lateral) and not isinstance(nodo.this, (exp.Subquery, exp.Unnest)):
+            raise SQLRechazado("Fuente de datos no permitida (función de tabla tras LATERAL)")
         if isinstance(nodo, (exp.Anonymous, exp.Func)):
             nombre = _nombre_funcion(nodo)
             if nombre and _FUNCION_PROHIBIDA.match(nombre):
                 raise SQLRechazado(f"Función no permitida: {nombre}")
-            if nombre.lower() in _AMPLIFICADORAS:
-                _revisar_tamano(nodo, nombre)
+            _revisar_tamano(nodo, nombre.lower())
+        elif isinstance(nodo, exp.DPipe):
+            _revisar_tamano(nodo, "")
         if isinstance(nodo, exp.Placeholder) or isinstance(nodo, exp.Parameter):
             raise SQLRechazado("Parámetros no permitidos")
-        if isinstance(nodo, exp.CTE) and _NOMBRE_DE_SISTEMA.match(nodo.alias_or_name or ""):
-            raise SQLRechazado(f"Nombre de CTE no permitido: {nodo.alias_or_name}")
+        if isinstance(nodo, exp.CTE):
+            _revisar_nombre_cte(nodo.alias_or_name or "", prohibidos_cte)
     de_cte = _referencias_a_cte(arbol)
     usadas: set[str] = set()
     for t in arbol.find_all(exp.Table):
@@ -195,24 +287,221 @@ def _revisar(arbol: exp.Expression, permitidas: set[str]) -> set[str]:
     return usadas
 
 
-def _revisar_tamano(nodo: exp.Expression, nombre: str) -> None:
-    for lit in nodo.find_all(exp.Literal):
-        if not lit.is_number:
-            continue
+def _revisar_nombre_cte(nombre: str, prohibidos_cte: set[str]) -> None:
+    if _NOMBRE_DE_SISTEMA.match(nombre) or nombre.lower() in prohibidos_cte:
+        raise SQLRechazado(
+            f"Nombre de CTE no permitido: {nombre} (es el de un objeto del motor o de la base; usa otro)"
+        )
+
+
+# -- segunda opinión: el analizador del propio motor --
+
+_ANALIZADOR: list[duckdb.DuckDBPyConnection] = []
+_CERROJO_ANALIZADOR = threading.Lock()
+# Formas que puede tener una fuente de datos en el árbol del motor. Cualquier otra (SHOW, DESCRIBE...) se rechaza.
+_REFERENCIAS_PERMITIDAS = {"BASE_TABLE", "SUBQUERY", "JOIN", "EMPTY", "EXPRESSION_LIST", "PIVOT", "TABLE_FUNCTION"}
+
+
+def _arbol_del_motor(sql: str) -> dict:
+    """El SQL analizado por DuckDB (``json_serialize_sql``), sin ejecutarlo. Solo sabe serializar sentencias SELECT."""
+    with _CERROJO_ANALIZADOR:
         try:
-            valor = abs(float(lit.this))
-        except ValueError:
+            if not _ANALIZADOR:
+                _ANALIZADOR.append(duckdb.connect(":memory:"))
+            texto = _ANALIZADOR[0].execute("SELECT json_serialize_sql(?::VARCHAR)", [sql]).fetchall()[0][0]
+        except duckdb.Error as e:
+            raise SQLRechazado(f"El motor no pudo analizar el SQL: {_limpio(e)}") from e
+    try:
+        arbol = json.loads(texto)
+    except (ValueError, RecursionError) as e:
+        raise SQLRechazado("SQL demasiado anidado") from e
+    if not isinstance(arbol, dict) or arbol.get("error"):
+        motivo = " ".join(str((arbol or {}).get("error_message", "")).split())[:240] if isinstance(arbol, dict) else ""
+        raise SQLRechazado(f"El motor no pudo analizar el SQL: {motivo or 'no es una sentencia SELECT'}")
+    return arbol
+
+
+def revisar_con_el_motor(sql: str, permitidas: set[str], prohibidos_cte: set[str] | None = None) -> set[str]:
+    """Aplica las reglas de la capa 1 al árbol que produce el analizador de DuckDB. Devuelve las tablas publicadas que ve.
+
+    No decide alcances: toda tabla debe ser una publicada o una CTE de la consulta, y ninguna CTE puede llamarse
+    como un objeto real que no está publicado. Así, se resuelva como se resuelva un nombre, lo leído está permitido.
+    """
+    prohibidos = _reservados() - permitidas if prohibidos_cte is None else prohibidos_cte
+    arbol = _arbol_del_motor(sql)
+    if len(arbol.get("statements") or []) != 1:
+        raise SQLRechazado("Solo se permite una sentencia")
+    tablas: list[str] = []
+    ctes: set[str] = set()
+    pendientes: list = [arbol]
+    while pendientes:
+        o = pendientes.pop()
+        if isinstance(o, list):
+            pendientes.extend(o)
             continue
-        if valor > MAX_ARGUMENTO:
+        if not isinstance(o, dict):
+            continue
+        pendientes.extend(o.values())
+        for par in (o.get("cte_map") or {}).get("map") or []:
+            nombre = str(par.get("key", ""))
+            _revisar_nombre_cte(nombre, prohibidos)
+            ctes.add(nombre.lower())
+        if "function_name" in o:
+            nombre = str(o["function_name"])
+            if _FUNCION_PROHIBIDA.match(nombre):
+                raise SQLRechazado(f"Función no permitida: {nombre}")
+        if "sample" in o and "class" not in o and "cte_map" not in o:  # es una fuente de datos (FROM, JOIN...)
+            tipo = o.get("type")
+            if tipo not in _REFERENCIAS_PERMITIDAS:
+                raise SQLRechazado(f"Fuente de datos no permitida ({tipo})")
+            if tipo == "TABLE_FUNCTION":
+                funcion = o.get("function") or {}
+                if str(funcion.get("function_name", "")).lower() not in _FUNCIONES_DE_TABLA_PERMITIDAS:
+                    raise SQLRechazado("Fuente de datos no permitida (función de tabla o archivo)")
+            if tipo == "BASE_TABLE":
+                if o.get("schema_name") or o.get("catalog_name"):
+                    raise SQLRechazado("No se permiten nombres con esquema o catálogo")
+                tablas.append(str(o.get("table_name", "")))
+    usadas: set[str] = set()
+    for t in tablas:
+        if t.lower() in permitidas:
+            if t.lower() not in ctes:
+                usadas.add(t.lower())
+        elif t.lower() not in ctes:
+            raise SQLRechazado(f"Tabla no permitida: {t}")
+    return usadas
+
+
+# -- tamaños: complemento, no defensa --
+
+
+def _argumentos(nodo: exp.Expression) -> list[exp.Expression]:
+    if isinstance(nodo, exp.Anonymous):
+        return [a for a in nodo.expressions if isinstance(a, exp.Expression)]
+    args: list[exp.Expression] = []
+    for clave in nodo.arg_types:
+        valor = nodo.args.get(clave)
+        for v in valor if isinstance(valor, list) else [valor]:
+            if isinstance(v, exp.Expression):
+                args.append(v)
+    return args
+
+
+def _cota(e: exp.Expression | None) -> float | None:
+    """Cota superior del valor absoluto de una expresión numérica, o ``None`` si depende de los datos."""
+    if e is None:
+        return None
+    if isinstance(e, exp.Literal):
+        try:
+            return abs(float(e.this))
+        except ValueError:
+            return None
+    if isinstance(e, exp.Null):
+        return 0.0
+    if isinstance(e, (exp.Paren, exp.Cast, exp.TryCast, exp.Neg, exp.Abs, exp.Round, exp.Floor, exp.Ceil)):
+        return _cota(e.this)
+    if isinstance(e, (exp.Mul, exp.Add, exp.Sub, exp.Pow)):
+        a, b = _cota(e.this), _cota(e.expression)
+        if a is None or b is None:
+            return None
+        try:
+            return a * b if isinstance(e, exp.Mul) else (a**b if isinstance(e, exp.Pow) else a + b)
+        except OverflowError:
+            return float("inf")
+    if isinstance(e, (exp.Div, exp.IntDiv)):
+        a, b = _cota(e.this), _cota(e.expression)
+        return a if a is not None and b is not None and b >= 1 else None
+    if isinstance(e, exp.Mod):
+        return _cota(e.expression)
+    if isinstance(e, (exp.Least, exp.Greatest)):
+        cotas = [_cota(x) for x in [e.this, *e.expressions]]
+        if isinstance(e, exp.Least):
+            conocidas = [c for c in cotas if c is not None]
+            return min(conocidas) if conocidas else None
+        return None if any(c is None for c in cotas) else max(c for c in cotas if c is not None)
+    return None
+
+
+def _largo(e: exp.Expression) -> float:
+    """Cota del tamaño de un argumento que es contenido (texto o lista). Lo que viene de los datos cuenta como 1."""
+    if isinstance(e, exp.Literal):
+        return float(len(str(e.this))) if e.is_string else 1.0
+    if isinstance(e, (exp.Paren, exp.Cast, exp.TryCast)):
+        return _largo(e.this)
+    if isinstance(e, (exp.DPipe, exp.Concat)):
+        return sum(_largo(x) for x in _argumentos(e))
+    if isinstance(e, (exp.Anonymous, exp.Func)):
+        nombre = _nombre_funcion(e).lower()
+        if nombre in _AMPLIFICADORAS:
+            return _tamano(e, nombre)
+        if isinstance(e, (exp.Replace, exp.RegexpReplace)):
+            return _largo(e.this) * max(1.0, _largo(e.args["replacement"]) if e.args.get("replacement") else 1.0)
+    return 1.0
+
+
+def _tamano(nodo: exp.Expression, nombre: str) -> float:
+    """Tamaño máximo de lo que fabrica una función amplificadora; lanza ``SQLRechazado`` si no cabe o no se sabe."""
+    contenido = _AMPLIFICADORAS[nombre]
+    args = _argumentos(nodo)
+    tamanos, largo = [], 1.0
+    for i, a in enumerate(args):
+        if i in contenido:
+            largo = max(largo, _largo(a))
+            continue
+        cota = _cota(a)
+        if cota is None:
             raise SQLRechazado(
-                f"`{nombre.lower()}` con un tamaño de {lit.this}: el máximo permitido es {MAX_ARGUMENTO:,}"
+                f"`{nombre}` necesita un tamaño fijo: escribe un número de hasta {MAX_ARGUMENTO:,} o acótalo con "
+                "least(expresión, 1000)"
             )
+        tamanos.append(cota)
+    total = max(tamanos, default=1.0) * largo
+    if total > MAX_ARGUMENTO:
+        raise SQLRechazado(
+            f"`{nombre}` con un tamaño de {total:,.0f} (elementos o caracteres): el máximo permitido es "
+            f"{MAX_ARGUMENTO:,}"
+        )
+    return total
+
+
+_ANCHO_EN_FORMATO = re.compile(r"\d{4,}")
+
+
+def _revisar_formato(nodo: exp.Expression) -> None:
+    """``printf`` y ``format`` con un ancho enorme fabrican un texto de ese tamaño: el formato debe ser fijo y corto."""
+    formato = nodo.this
+    if not (isinstance(formato, exp.Literal) and formato.is_string):
+        raise SQLRechazado("El formato de `printf` o `format` debe ser un texto fijo (entre comillas)")
+    texto = str(formato.this)
+    if re.search(r"%[^a-zA-Z%]*\*", texto) or re.search(r"\{[^{}]*\{", texto.replace("{{", "")):
+        raise SQLRechazado("`printf` y `format` no aceptan un ancho que venga de otro argumento")
+    if any(int(n) > MAX_ANCHO_FORMATO for n in _ANCHO_EN_FORMATO.findall(texto)):
+        raise SQLRechazado(f"`printf` o `format` con un ancho mayor a {MAX_ANCHO_FORMATO:,}")
+
+
+def _revisar_tamano(nodo: exp.Expression, nombre: str) -> None:
+    if nombre in _AMPLIFICADORAS:
+        _tamano(nodo, nombre)
+    elif isinstance(nodo, exp.Format) or nombre in ("printf", "format"):
+        _revisar_formato(nodo)
+    elif isinstance(nodo, (exp.Replace, exp.RegexpReplace, exp.DPipe, exp.Concat)):
+        if _largo(nodo) > MAX_ARGUMENTO:
+            raise SQLRechazado(f"La consulta fabricaría un texto de más de {MAX_ARGUMENTO:,} caracteres")
 
 
 def columnas_referidas(arbol: exp.Expression) -> set[str]:
-    """Columnas que nombra la consulta, en minúsculas; ``"*"`` si pide todas (``count(*)`` no cuenta)."""
+    """Columnas que nombra la consulta, en minúsculas; ``"*"`` si pide todas (``count(*)`` no cuenta).
+
+    También es «todas» ``COLUMNS(...)`` (elige columnas por patrón) y nombrar una tabla o su alias como si fuera
+    una columna (``SELECT m FROM municipio m`` devuelve la fila completa).
+    """
     cols = {c.name.lower() for c in arbol.find_all(exp.Column) if c.name}
     if any(not isinstance(e.parent, exp.Count) for e in arbol.find_all(exp.Star)):
+        cols.add("*")
+    if arbol.find(exp.Columns) is not None:
+        cols.add("*")
+    nombres_de_tabla = {t.alias_or_name.lower() for t in arbol.find_all(exp.Table) if t.alias_or_name}
+    if any(not c.table and c.name.lower() in nombres_de_tabla for c in arbol.find_all(exp.Column)):
         cols.add("*")
     return cols
 
@@ -296,6 +585,35 @@ def conectar_sellado(ruta_db: str | Path, memoria: str = "2GB", hilos: int = 2) 
     return con
 
 
+_TANDA = 64  # filas que se leen del motor de una vez cuando hay que recortar celdas
+
+
+def _recortar_fila(fila: tuple, max_celda: int) -> tuple[tuple, int, int]:
+    """(fila con las celdas enormes recortadas, cuántas se recortaron, peso aproximado en caracteres)."""
+    from .salida import celda
+
+    nueva, cortes, peso = [], 0, 2
+    for v in fila:
+        c, corto = celda(v, max_celda)
+        cortes += corto
+        peso += (len(c) if isinstance(c, str) else len(str(c))) + 4
+        nueva.append(c)
+    return tuple(nueva), cortes, peso
+
+
+def _error_del_motor(e: Exception) -> str:
+    """Mensaje del motor sin los consejos que aquí no se pueden seguir (la configuración está bloqueada)."""
+    texto = str(e)
+    texto = re.sub(r"\s*Database is launched in in-memory mode.*", "", texto, flags=re.DOTALL)
+    texto = re.sub(
+        r"\s*(Possible solutions:|In-memory databases can|You can try increasing|Use SET ).*",
+        "",
+        texto,
+        flags=re.DOTALL,
+    )
+    return texto[:400]
+
+
 @dataclass
 class Resultado:
     columnas: list[str]
@@ -304,6 +622,8 @@ class Resultado:
     tablas: set[str] = field(default_factory=set)
     sql_ejecutado: str = ""
     columnas_sql: set[str] | None = None  # columnas que nombra el SQL ("*" = todas); None = no se sabe
+    celdas_recortadas: int = 0  # solo si se pidió `max_celda`: celdas enormes que se cortaron al leerlas
+    filas_omitidas: int = 0  # solo si se pidió `max_total`: filas que no cupieron en el tamaño total
 
     def como_dicts(self) -> list[dict]:
         return [dict(zip(self.columnas, f, strict=False)) for f in self.filas]
@@ -323,14 +643,40 @@ class EjecutorSeguro:
         self.tiempo_max_s = tiempo_max_s
         self.tablas = _tablas_permitidas(tablas_extra)
         self._cerrojo = _cerrojo_de(self.con)
+        self.reservados = self._objetos_no_publicados()
 
-    def consultar(self, sql: str, max_filas: int = MAX_FILAS_MODELO, validar_antes: bool = True) -> Resultado:
+    def _objetos_no_publicados(self) -> set[str]:
+        """Tablas y vistas que existen en esta base y no están publicadas: una CTE no puede llamarse como ellas."""
+        try:
+            with self._cerrojo:
+                filas = self.con.execute(
+                    "SELECT table_name FROM duckdb_tables() UNION SELECT view_name FROM duckdb_views() "
+                    "WHERE schema_name <> 'information_schema'"
+                ).fetchall()
+        except duckdb.Error:
+            return set()
+        return {f[0].lower() for f in filas} - self.tablas
+
+    def consultar(
+        self,
+        sql: str,
+        max_filas: int = MAX_FILAS_MODELO,
+        validar_antes: bool = True,
+        max_celda: int | None = None,
+        max_total: int | None = None,
+    ) -> Resultado:
+        """Ejecuta una consulta SELECT. ``max_celda`` y ``max_total`` (caracteres) recortan las celdas enormes y el
+        total al ir leyendo las filas: así una respuesta gigante no llega entera a quien llama (ver ``salida``)."""
         tablas: set[str] = set()
         columnas: set[str] | None = None
         if validar_antes:
-            arbol, tablas = validar(sql, self.tablas)
+            arbol, tablas = validar(sql, self.tablas, self.reservados)
             columnas = columnas_referidas(arbol)
-        r = self._ejecutar(envolver_limite(sql, max_filas + 1), max_filas, tablas)
+        final = envolver_limite(sql, max_filas + 1)
+        if validar_antes and final != sql:
+            # lo que se ejecuta es `final`, no `sql`: el analizador del motor también lo revisa
+            tablas |= revisar_con_el_motor(final, self.tablas, _reservados(self.reservados) - self.tablas)
+        r = self._ejecutar(final, max_filas, tablas, max_celda, max_total)
         r.columnas_sql = columnas
         return r
 
@@ -341,7 +687,14 @@ class EjecutorSeguro:
         r = self._ejecutar(f'SELECT column_name, column_type FROM (DESCRIBE "{tabla.lower()}")', 5000, set())
         return [(f[0], str(f[1])) for f in r.filas]
 
-    def _ejecutar(self, final: str, max_filas: int, tablas: set[str]) -> Resultado:
+    def _ejecutar(
+        self,
+        final: str,
+        max_filas: int,
+        tablas: set[str],
+        max_celda: int | None = None,
+        max_total: int | None = None,
+    ) -> Resultado:
         # El cerrojo cubre execute, description y fetch: sin él, dos hilos reciben «connection is busy»,
         # resultados vacíos o las filas de la consulta del otro.
         if not self._cerrojo.acquire(timeout=max(30.0, self.tiempo_max_s * 4)):
@@ -359,23 +712,44 @@ class EjecutorSeguro:
         temporizador = threading.Timer(self.tiempo_max_s, cortar)
         temporizador.daemon = True
         temporizador.start()
+        filas: list[tuple] = []
+        recortadas = omitidas = usado = leidas = 0
         try:
             rel = self.con.execute(final)
             columnas = [d[0] for d in rel.description]
-            filas = rel.fetchmany(max_filas + 1)
+            if max_celda is None:
+                filas = [tuple(f) for f in rel.fetchmany(max_filas + 1)]
+                leidas = len(filas)
+                filas = filas[:max_filas]
+            else:
+                # por tandas: una fila gigante se recorta antes de leer la siguiente y no se acumulan enteras
+                while leidas <= max_filas:
+                    tanda = rel.fetchmany(min(_TANDA, max_filas + 1 - leidas))
+                    if not tanda:
+                        break
+                    for cruda in tanda:
+                        leidas += 1
+                        if leidas > max_filas:
+                            break  # la fila de más solo sirve para saber que había otra
+                        fila, cortes, peso = _recortar_fila(cruda, max_celda)
+                        if max_total is not None and filas and usado + peso > max_total:
+                            omitidas += 1
+                            continue
+                        usado += peso
+                        recortadas += cortes
+                        filas.append(fila)
         except duckdb.InterruptException as e:
             raise SQLFallo(f"La consulta tardó más de {self.tiempo_max_s:.0f} s y se canceló") from e
         except duckdb.Error as e:
             if vencio.is_set():
                 raise SQLFallo(f"La consulta tardó más de {self.tiempo_max_s:.0f} s y se canceló") from e
-            raise SQLFallo(str(e)[:400]) from e
+            raise SQLFallo(_error_del_motor(e)) from e
         finally:
             with guarda:
                 vigente[0] = False
             temporizador.cancel()
             self._cerrojo.release()
-        truncado = len(filas) > max_filas
-        return Resultado(columnas, [tuple(f) for f in filas[:max_filas]], truncado, tablas, final)
+        return Resultado(columnas, filas, leidas > max_filas, tablas, final, None, recortadas, omitidas)
 
     def cerrar(self) -> None:
         with self._cerrojo:
@@ -513,10 +887,18 @@ class EjecutorAislado:
 
     # -- interfaz --
 
-    def consultar(self, sql: str, max_filas: int = MAX_FILAS_MODELO, validar_antes: bool = True) -> Resultado:
+    def consultar(
+        self,
+        sql: str,
+        max_filas: int = MAX_FILAS_MODELO,
+        validar_antes: bool = True,
+        max_celda: int | None = None,
+        max_total: int | None = None,
+    ) -> Resultado:
         if validar_antes:
             validar(sql, self.tablas)  # rechazo inmediato, sin ir al hijo
-        return self._pedir({"op": "consultar", "sql": sql, "max_filas": max_filas, "validar": validar_antes})
+        pedido = {"op": "consultar", "sql": sql, "max_filas": max_filas, "validar": validar_antes}
+        return self._pedir({**pedido, "max_celda": max_celda, "max_total": max_total})
 
     def columnas_de(self, tabla: str) -> list[tuple[str, str]]:
         if tabla.lower() not in self.tablas:
