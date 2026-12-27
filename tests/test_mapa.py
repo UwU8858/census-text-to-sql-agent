@@ -128,3 +128,41 @@ def test_mapa_estatal_por_ageb_dibuja_todas(ej_real, tmp_path):
     """Antes: 1,000 de 4,465 AGEB, sin aviso (LIMIT 1000 fijo)."""
     m = hacer_mapa(ej_real, "SELECT cvegeo, pct_viviendas_internet FROM ageb_metricas", "Internet", tmp_path / "a.png")
     assert m.n_poligonos == 4465
+
+
+# ---------- ronda 2: el texto de fuera no pasa por plantillas ----------
+
+
+@pytest.mark.parametrize(
+    "carga",
+    [
+        "C{{'pwn'|upper}}D",
+        "{{ cycler.__init__.__globals__ }}",
+        "{% for x in range(3) %}z{% endfor %}",
+        "{# comentario #} llaves {{ sueltas",
+        "{% raw %}",
+        "{% endraw %}{{'pwn'|upper}}",
+    ],
+)
+def test_titulo_y_alias_no_se_evaluan_como_plantilla(ej, tmp_path, carga):
+    """Antes: `folium.Element` compilaba el título y el alias como plantilla Jinja2 (ejecución de código)."""
+    alias = carga.replace('"', "")
+    m = hacer_mapa(ej, f'SELECT cvegeo, POBTOT AS "{alias}" FROM municipio', carga, tmp_path / "ssti.html")
+    texto = m.ruta.read_text(encoding="utf-8")
+    assert "PWN" not in texto and "zzz" not in texto  # (los ids de folium son hexadecimales: no usar números)
+    import html as _html
+
+    assert texto.count(_html.escape(carga)) >= 3  # <title>, <h1> y el rótulo de la leyenda, tal cual se escribió
+
+
+def test_el_html_no_trae_marcadores_sin_sustituir(ej, tmp_path):
+    m = hacer_mapa(ej, "SELECT cvegeo, POBTOT AS pct_x FROM municipio", "pac-marca-0 {{x}}", tmp_path / "m.html")
+    texto = m.ruta.read_text(encoding="utf-8")
+    assert "pac-marca-0 {{x}}" in texto and "PACMARCA" not in texto
+
+
+def test_los_nombres_del_geojson_no_llevan_llaves():
+    """folium evalúa como plantilla hasta las propiedades del GeoJSON: los nombres van sin llaves literales."""
+    from pregunta_al_censo.herramientas.mapa import _sin_llaves
+
+    assert _sin_llaves("San {{7*191}} {% x %}") == "San &#123;&#123;7*191&#125;&#125; &#123;% x %&#125;"

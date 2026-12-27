@@ -13,7 +13,10 @@ columna numérica de valor. Reglas fijas en el código, no a cargo del modelo:
 from __future__ import annotations
 
 import html
+import json
 import math
+import re
+import secrets
 import threading
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -233,6 +236,12 @@ def _plano(texto: str) -> str:
     return " ".join(str(texto).split()).replace("$", r"\$")
 
 
+def _sin_llaves(texto_html: str) -> str:
+    """Texto HTML sin llaves literales. folium también evalúa como plantilla los datos del GeoJSON (los nombres de
+    los municipios): con las llaves escritas como entidades HTML se ven igual y no hay nada que evaluar."""
+    return texto_html.replace("{", "&#123;").replace("}", "&#125;")
+
+
 def _titulo(titulo: str) -> str:
     return " ".join(str(titulo or "").split())[:MAX_TITULO] or "Mapa"
 
@@ -363,11 +372,17 @@ def hacer_mapa_html(
     enteros = bool(len(con)) and bool((con == con.round()).all()) and float(con.abs().max()) >= 10
     gdf["color"] = [GRIS if c == -1 else colores[c] for c in clase]
     gdf["valor_txt"] = [SIN_DATO if np.isnan(v) else _fmt(v, enteros) for v in gdf["valor"]]
-    gdf["lugar"] = [esc(n) if n else "" for n in gdf["nombre"]]
+    gdf["lugar"] = [_sin_llaves(esc(n)) if n else "" for n in gdf["nombre"]]
     b = gdf.total_bounds
     m = folium.Map(location=[(b[1] + b[3]) / 2, (b[0] + b[2]) / 2], zoom_start=9, tiles="OpenStreetMap")
+    # El texto que llega de fuera (título, alias de columna, fuentes) NO se le da a folium: folium compila lo que
+    # recibe como plantilla Jinja2 (los `Element` y también los alias del tooltip) y `html.escape` no toca las
+    # llaves, así que `{{ ... }}` se evaluaría en este proceso. A folium solo se le dan marcas fijas y el texto se
+    # pone después, sobre el archivo ya guardado.
+    marca = f"PACMARCA{secrets.token_hex(12)}"
+    cabeza, cuerpo, m_rotulo = f"<!--{marca}A-->", f"<!--{marca}B-->", f"{marca}R"
     campos = ["lugar", "cvegeo", "valor_txt"] if gdf["lugar"].any() else ["cvegeo", "valor_txt"]
-    alias = {"lugar": "Municipio", "cvegeo": "Clave (cvegeo)", "valor_txt": esc(rotulo)}
+    alias = {"lugar": "Municipio", "cvegeo": "Clave (cvegeo)", "valor_txt": m_rotulo}
     folium.GeoJson(
         gdf[["cvegeo", "lugar", "valor_txt", "color", "geometry"]].to_json(),
         style_function=lambda f: {
@@ -385,17 +400,23 @@ def hacer_mapa_html(
     if (clase == -1).any():
         filas += f'<li><i style="background:{GRIS}"></i>{SIN_DATO}</li>'
     nota = f'<p class="pac-nota">{esc(NOTA_INVERTIDA)}</p>' if _invertida(datos) else ""
-    m.get_root().html.add_child(
-        folium.Element(
+    piezas = {
+        cabeza: f"<title>{esc(titulo_txt)}</title>",
+        cuerpo: (
             f'{_ESTILO_HTML}<h1 class="pac-titulo">{esc(titulo_txt)}</h1>'
             f'<details class="pac-panel" open><summary>{esc(rotulo)}</summary><ul>{filas}</ul>{nota}'
             f'<p class="pac-fuente">{esc(fuente)}</p></details>'
-        )
-    )
-    m.get_root().header.add_child(folium.Element(f"<title>{esc(titulo_txt)}</title>"))
+        ),
+        # el alias vive dentro de un texto de JavaScript que luego se escribe como HTML: se escapa para los dos
+        m_rotulo: json.dumps(esc(rotulo), ensure_ascii=True)[1:-1],
+    }
+    m.get_root().header.add_child(folium.Element(cabeza))
+    m.get_root().html.add_child(folium.Element(cuerpo))
     m.save(str(salida))
-    texto = salida.read_text(encoding="utf-8")
-    salida.write_text(texto.replace("<html>", '<html lang="es">', 1), encoding="utf-8")
+    texto = salida.read_text(encoding="utf-8").replace("<html>", '<html lang="es">', 1)
+    # una sola pasada: lo que se inserta no se vuelve a examinar
+    texto = re.sub("|".join(re.escape(k) for k in piezas), lambda c: piezas[c.group(0)], texto)
+    salida.write_text(texto, encoding="utf-8")
     return MapaGenerado(salida, len(gdf), int((clase == -1).sum()), datos.nivel, _avisos(datos), fuente)
 
 
