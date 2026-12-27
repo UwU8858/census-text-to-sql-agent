@@ -13,6 +13,7 @@ import duckdb
 import pandas as pd
 import python_calamine
 
+from ..espacial import cargar_spatial
 from .descarga import DATOS
 
 CLAVES_TEXTO = {"ENTIDAD", "NOM_ENT", "MUN", "NOM_MUN", "LOC", "NOM_LOC", "AGEB", "MZA"}
@@ -78,7 +79,8 @@ def construir(cve_ent: str = "15", datos: Path = DATOS, destino: Path | None = N
     if destino.exists():
         destino.unlink()
     con = duckdb.connect()
-    con.sql("INSTALL spatial; LOAD spatial; SET geometry_always_xy = true")
+    cargar_spatial(con)
+    con.sql("SET geometry_always_xy = true")
     mg = crudo / f"marco_{cve_ent}"
 
     # ---------- censo ----------

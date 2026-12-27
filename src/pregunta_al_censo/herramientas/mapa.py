@@ -34,15 +34,13 @@ from matplotlib.patches import Patch  # noqa: E402
 from shapely import wkt  # noqa: E402
 
 from .. import catalogo  # noqa: E402
-from ..esquema import linea_fuentes  # noqa: E402
+from ..esquema import MARGINACION_INVERTIDA, linea_fuentes  # noqa: E402
 from .sql_seguro import EjecutorSeguro  # noqa: E402
 
 GRIS = "#bdbdbd"
 NIVEL_POR_LARGO = {5: "municipio", 13: "ageb"}
 MAX_TITULO = 160
 SIN_DATO = "Dato protegido o sin dato"
-# Columnas donde un valor más alto significa MENOS marginación (CONAPO 2020, método DP2).
-MARGINACION_INVERTIDA = {"im_2020", "imn_2020", "indice_marginacion", "indice_marginacion_normalizado"}
 UNIDADES_DE_CONTEO = {"personas", "viviendas", "establecimientos"}
 NOTA_INVERTIDA = "Más oscuro = MÁS marginación (índice más bajo)"
 AVISO_INVERTIDA = (
@@ -424,10 +422,21 @@ _CERROJO_DIBUJO = threading.Lock()  # pyplot guarda estado global: dos mapas a l
 
 
 def hacer_mapa(ej: EjecutorSeguro, sql: str, titulo: str, salida: str | Path, **kw) -> MapaGenerado:
+    """Mapa PNG (por omisión) o HTML (si ``salida`` termina en ``.html``). Si ``salida`` es una carpeta, escribe
+    ``mapa.png`` dentro. Un fallo al escribir el archivo es un ``MapaError`` con el motivo, no un traceback."""
+    texto = str(salida)
+    ruta = Path(salida)
+    if texto.endswith(("/", "\\")) or ruta.is_dir():
+        ruta = ruta / "mapa.png"
     with _CERROJO_DIBUJO:
-        if str(salida).lower().endswith(".html"):
-            return hacer_mapa_html(ej, sql, titulo, salida, **kw)
-        return hacer_mapa_png(ej, sql, titulo, salida, **kw)
+        try:
+            if ruta.suffix.lower() == ".html":
+                return hacer_mapa_html(ej, sql, titulo, ruta, **kw)
+            return hacer_mapa_png(ej, sql, titulo, ruta, **kw)
+        except OSError as e:
+            raise MapaError(f"No se pudo escribir el mapa en {ruta}: {e.strerror or e}") from e
+        finally:
+            plt.close("all")
 
 
 def _ajustar(texto: str, ancho: int) -> str:

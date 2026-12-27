@@ -45,6 +45,8 @@ _COLUMNAS_CONAPO = {
     "po2sm", "p6a14nae", "psdss", "ovsref", "ovsint", "ovscel", "ovhac", "indice_marginacion",
     "marginacion_severidad", "grado_marginacion", "indice_marginacion_normalizado",
 }  # fmt: skip
+# Columnas donde un valor más alto significa MENOS marginación (CONAPO 2020, método DP2).
+MARGINACION_INVERTIDA = {"im_2020", "imn_2020", "indice_marginacion", "indice_marginacion_normalizado"}
 _COLUMNAS_MARCO = {"geom", "geom_wgs84", "area_km2", "capa_geometria", "densidad_hab_km2"}
 _TABLAS_CON_FUENTE_SECUNDARIA = {"municipio", "ageb", "municipio_metricas", "ageb_metricas", "entidad"}
 

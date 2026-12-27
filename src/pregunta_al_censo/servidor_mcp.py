@@ -23,8 +23,9 @@ from .herramientas.lugares import buscar_lugar as _buscar_lugar
 from .herramientas.lugares import describir_tabla as _describir_tabla
 from .herramientas.mapa import MapaError
 from .herramientas.mapa import hacer_mapa as _hacer_mapa
-from .herramientas.salida import a_json, filas_para_modelo
+from .herramientas.salida import MAX_CELDA, MAX_RESPUESTA, a_json
 from .herramientas.sql_seguro import EjecutorAislado, EjecutorSeguro, SQLFallo, SQLRechazado
+from .herramientas.trampas import avisos_de_trampas
 from .rutas import carpeta_datos, carpeta_mapas, ruta_db
 
 DESCARGA_MB = 680  # solo si hay que armar la base desde las fuentes (ITER, AGEB, CONAPO, Marco y DENUE ~610)
@@ -123,8 +124,9 @@ def _cerrar_ejecutores() -> None:
 def _revisar_base() -> tuple[str, str]:
     """Abre la base y deja sus vistas al día con el catálogo de este paquete. Devuelve (estado, detalle).
 
-    Que el archivo exista no basta: puede estar dañado (descarga cortada) o traer las vistas ``*_metricas`` de una
-    versión anterior, con fórmulas ya corregidas. El resultado se guarda mientras el archivo no cambie.
+    Que el archivo exista no basta: puede estar dañado (descarga cortada), traer las vistas ``*_metricas`` de una
+    versión anterior, con fórmulas ya corregidas, o faltar la extensión «spatial» de DuckDB (máquina nueva o
+    DuckDB recién actualizado). El resultado se guarda mientras el archivo no cambie.
     """
     db = ruta_db()
     with _CERROJO_ESTADO:
@@ -142,7 +144,7 @@ def _revisar_base() -> tuple[str, str]:
             estado = "al_dia"
             st = db.stat()
             clave = (str(db), st.st_mtime_ns, st.st_size, catalogo.huella_catalogo())
-        if estado != "pendiente":  # «pendiente» se reintenta en cada llamada
+        if estado not in ("pendiente", "sin_extension"):  # estos dos se reintentan en cada llamada
             _REVISION.clear()
             _REVISION[clave] = (estado, detalle)
         return estado, detalle
@@ -161,7 +163,8 @@ def _estado() -> dict:
         estado = "error" if PREP.error else "sin_datos"
     else:
         revision, detalle = _revisar_base()
-        estado = {"al_dia": "lista", "danada": "dañada", "pendiente": "vistas_desactualizadas"}.get(revision, revision)
+        nombres = {"al_dia": "lista", "danada": "dañada", "pendiente": "vistas_desactualizadas"}
+        estado = {**nombres, "sin_extension": "falta_extension"}.get(revision, revision)
     e: dict = {"estado": estado, "carpeta_datos": str(carpeta_datos()), "base": str(db), "base_mb": _tamano_mb(db)}
     if estado == "sin_datos":
         e["mensaje"] = AVISO_DESCARGA.format(carpeta=carpeta_datos()) + " Se inicia con `preparar_datos`."
@@ -180,6 +183,12 @@ def _estado() -> dict:
         )
     if estado == "vistas_desactualizadas":
         e["mensaje"] = f"No se puede consultar todavía: {detalle}"
+    if estado == "falta_extension":
+        e["mensaje"] = (
+            f"La base ya está descargada, pero todavía no se puede consultar. {detalle} "
+            "No hay que bajar la base otra vez: en cuanto la extensión se pueda instalar, cualquier herramienta "
+            "vuelve a intentarlo sola."
+        )
     if PREP.bitacora:
         e["bitacora_reciente"] = PREP.bitacora[-8:]
     return e
@@ -222,7 +231,8 @@ servidor = MCPServer("pregunta-al-censo", instructions=INSTRUCCIONES)
 
 @servidor.tool(
     description=(
-        "Dice si la base local de datos está lista, dónde está y cuánto pesa. Llámala primero. Si no existe, "
+        "Dice si la base local de datos está lista (existe, abre y se puede consultar), dónde está y cuánto pesa. "
+        "Llámala primero. Si no existe, "
         f"explica que la primera vez baja la base ya armada (~{BASE_MB} MB, uno o dos minutos) y que, si eso falla, "
         f"la arma desde las fuentes oficiales (~{DESCARGA_MB} MB, 10 a 25 minutos)."
     )
@@ -318,25 +328,23 @@ def describir_tabla(tabla: str = "") -> str:
 def consultar_sql(sql: str, proposito: str = "") -> str:
     if (falta := _asegurar_datos()) is not None:
         return _json(falta)
-    r = _ejecutor().consultar(sql)
-    filas, recorte = filas_para_modelo(r.filas)
+    # las celdas enormes y el total se recortan al leer las filas, en el proceso del motor: no viajan enteras
+    r = _ejecutor().consultar(sql, max_celda=MAX_CELDA, max_total=MAX_RESPUESTA)
     respuesta: dict = {
         "columnas": r.columnas,
-        "filas": filas,
-        "truncado": r.truncado or recorte["filas_omitidas"] > 0,
+        "filas": [list(f) for f in r.filas],
+        "truncado": r.truncado or r.filas_omitidas > 0,
         "tablas": sorted(r.tablas),
         "fuentes": linea_fuentes(r.tablas, r.columnas_sql),
     }
-    avisos = []
-    if r.truncado:
+    avisos = avisos_de_trampas(sql)
+    if r.truncado and not r.filas_omitidas:
         avisos.append("Hay más filas que las 200 que se devuelven: agrega filtros, agrupa o usa LIMIT.")
-    if recorte["filas_omitidas"]:
+    if r.filas_omitidas:
+        avisos.append(f"La respuesta pesaba demasiado: se omitieron {r.filas_omitidas} filas. Pide menos columnas.")
+    if r.celdas_recortadas:
         avisos.append(
-            f"La respuesta pesaba demasiado: se omitieron {recorte['filas_omitidas']} filas. Pide menos columnas."
-        )
-    if recorte["celdas_recortadas"]:
-        avisos.append(
-            f"{recorte['celdas_recortadas']} celdas eran demasiado grandes y se recortaron (geometrías, listas o "
+            f"{r.celdas_recortadas} celdas eran demasiado grandes y se recortaron (geometrías, listas o "
             "textos largos): no las uses como dato completo."
         )
     if avisos:

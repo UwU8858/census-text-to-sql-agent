@@ -12,6 +12,7 @@ import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 
+from ..espacial import ExtensionNoDisponible, cargar_spatial
 from .descarga import cargar_fuentes
 from .zip_remoto import UA
 
@@ -68,7 +69,8 @@ def _validar_integridad(ruta: Path) -> None:
 
     con = duckdb.connect(str(ruta), read_only=True)
     try:
-        con.sql("LOAD spatial; SET geometry_always_xy = true")
+        cargar_spatial(con)
+        con.sql("SET geometry_always_xy = true")
         fallas = [n for n, ok, _ in verificar(con) if not ok]
     finally:
         con.close()
@@ -101,6 +103,12 @@ def obtener_base(
             dormir(esperas[intento])
     try:
         validar(candidato)
+    except ExtensionNoDisponible:
+        # La descarga es buena (su SHA-256 coincide); lo que falta es la extensión «spatial» para abrirla. Se
+        # conserva: cuando la extensión se pueda instalar no hay que bajar nada otra vez.
+        candidato.replace(final)
+        log("Base descargada y verificada con su SHA-256; falta la extensión «spatial» de DuckDB para usarla.")
+        raise
     except BaseNoDisponible:
         candidato.unlink(missing_ok=True)
         raise

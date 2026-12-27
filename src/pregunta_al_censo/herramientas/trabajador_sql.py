@@ -88,7 +88,7 @@ def main(argv: list[str]) -> int:
     try:
         ej = EjecutorSeguro(ruta, tiempo_max_s=tiempo, tablas_extra=set(filter(None, extra.split(","))))
     except Exception as e:  # noqa: BLE001 - se informa al padre y se termina
-        _escribir(sal, ("error", type(e).__name__, str(e)[:400]))
+        _escribir(sal, ("error", type(e).__name__, str(e)[:900]))
         return 1
     if memoria > 0:
         threading.Thread(target=_vigilar_memoria, args=(memoria, SALIDA_POR_MEMORIA), daemon=True).start()

@@ -214,11 +214,14 @@ def crear_vistas(con) -> list[str]:
 def asegurar_vistas(ruta: Path) -> tuple[str, str]:
     """Deja las vistas de ``ruta`` al día con este catálogo. Devuelve (estado, detalle).
 
-    Estados: ``al_dia``, ``actualizadas``, ``danada`` (no abre o no trae las tablas) y ``pendiente`` (las vistas
-    son de otra versión y no se pudieron rehacer). Primero mira la huella con una conexión de solo lectura (no
-    estorba a nadie); solo si no coincide abre la base para escribir.
+    Estados: ``al_dia``, ``actualizadas``, ``danada`` (no abre o no trae las tablas), ``pendiente`` (las vistas
+    son de otra versión y no se pudieron rehacer) y ``sin_extension`` (la base está bien, pero falta la extensión
+    «spatial» de DuckDB y no se pudo instalar: sin ella ninguna consulta funciona). Primero mira la huella con una
+    conexión de solo lectura (no estorba a nadie); solo si no coincide abre la base para escribir.
     """
     import duckdb
+
+    from ..espacial import ExtensionNoDisponible, cargar_spatial
 
     try:
         con = duckdb.connect(str(ruta), read_only=True)
@@ -226,10 +229,13 @@ def asegurar_vistas(ruta: Path) -> tuple[str, str]:
             tablas = {r[0] for r in con.sql("SHOW TABLES").fetchall()}
             if "municipio" not in tablas:
                 return "danada", "el archivo no trae las tablas del censo"
+            cargar_spatial(con)  # que el archivo exista no basta: sin la extensión no se puede consultar
             if vistas_al_dia(con):
                 return "al_dia", ""
         finally:
             con.close()
+    except ExtensionNoDisponible as e:
+        return "sin_extension", str(e)
     except duckdb.Error as e:
         return "danada", f"no se pudo abrir la base ({' '.join(str(e).split())[:160]})"
     try:
@@ -241,10 +247,13 @@ def asegurar_vistas(ruta: Path) -> tuple[str, str]:
             "y vuelve a intentarlo."
         )
     try:
-        con.sql("LOAD spatial; SET geometry_always_xy = true")
+        cargar_spatial(con)
+        con.sql("SET geometry_always_xy = true")
         con.sql("BEGIN")
         crear_vistas(con)
         con.sql("COMMIT")
+    except ExtensionNoDisponible as e:
+        return "sin_extension", str(e)
     except duckdb.Error as e:
         return "pendiente", f"no se pudieron rehacer las vistas *_metricas ({' '.join(str(e).split())[:160]})"
     finally:

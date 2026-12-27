@@ -6,6 +6,7 @@ from pathlib import Path
 
 import duckdb
 
+from ..espacial import ExtensionNoDisponible, cargar_spatial
 from .descarga import DATOS, descargar_todo
 from .integridad import verificar
 
@@ -38,6 +39,8 @@ def _actualizar_vistas(ruta: Path, log=print) -> None:
     from ..catalogo import asegurar_vistas
 
     estado, detalle = asegurar_vistas(ruta)
+    if estado == "sin_extension":
+        raise ExtensionNoDisponible(detalle)
     if estado in ("danada", "pendiente"):
         raise RuntimeError(f"La base no quedó lista: {detalle}")
     if estado == "actualizadas":
@@ -57,6 +60,8 @@ def preparar_todo(
 
     Por omisión baja la base ya armada (~83 MB, verificada con SHA-256); si eso falla, o con ``desde_fuentes=True``,
     descarga las fuentes oficiales, construye mx.duckdb, genera catálogo, vistas y corre las pruebas de integridad.
+    Si lo único que falta es la extensión «spatial» de DuckDB (``ExtensionNoDisponible``), no se arma nada desde
+    las fuentes: armar también la necesita. Se avisa y la base descargada se conserva.
     La base se arma en un archivo aparte y solo reemplaza a la anterior si pasó las pruebas: una interrupción no
     deja una base a medias.
 
@@ -93,7 +98,8 @@ def preparar_todo(
         cargar_variables.cache_clear()
     con = duckdb.connect(str(nueva))
     try:
-        con.sql("LOAD spatial; SET geometry_always_xy = true")
+        cargar_spatial(con)
+        con.sql("SET geometry_always_xy = true")
         vistas = crear_vistas(con)
         log(f"Vistas: {', '.join(vistas)}")
         resultados = verificar(con)

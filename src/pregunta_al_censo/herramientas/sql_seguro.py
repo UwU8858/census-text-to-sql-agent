@@ -38,6 +38,7 @@ from sqlglot import exp
 from sqlglot.optimizer.scope import traverse_scope
 
 from ..catalogo import TABLA_META
+from ..espacial import ExtensionNoDisponible, cargar_spatial
 from ..esquema import TABLAS_AUXILIARES, TABLAS_VISIBLES
 
 MAX_FILAS_MODELO = 200
@@ -565,8 +566,12 @@ def conectar_sellado(ruta_db: str | Path, memoria: str = "2GB", hilos: int = 2) 
                 _SELLADAS.pop(clave, None)
                 _CERROJOS.pop(id(previa), None)
     con = duckdb.connect(str(ruta_db), read_only=True)
+    try:
+        cargar_spatial(con)  # antes de cerrar el acceso externo (si falta, se instala aquí)
+    except ExtensionNoDisponible as e:
+        con.close()
+        raise SQLFallo(str(e)) from e
     ajustes = [
-        "LOAD spatial",  # antes de cerrar el acceso externo
         "SET geometry_always_xy = true",
         f"SET memory_limit = '{memoria}'",
         f"SET threads = {hilos}",

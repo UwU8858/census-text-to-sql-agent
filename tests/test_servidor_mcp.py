@@ -360,3 +360,63 @@ def test_buscar_metricas_avisa_lo_que_no_existe(datos):
 def test_la_guia_precisa_que_no_hay_ingreso_en_pesos():
     assert "ingreso en pesos" in guia.ABSTENERSE and "PO2SM" in guia.ABSTENERSE
     assert "NOT agrupada" in guia.TRAMPAS_CORTAS
+
+
+# ---------- ronda 2: avisos de las trampas que se reconocen en el SQL ----------
+
+
+@pytest.mark.parametrize(
+    "sql,esperado",
+    [
+        ("SELECT nombre, indice_marginacion FROM municipio_metricas ORDER BY 2 DESC LIMIT 3", "MENOS marginados"),
+        ("SELECT NOM_MUN, IM_2020 FROM municipio ORDER BY IM_2020 DESC LIMIT 3", "MENOS marginados"),
+        ("SELECT NOM_MUN, IM_2020 AS im FROM municipio ORDER BY im DESC", "MENOS marginados"),
+        ("SELECT NOM_MUN FROM municipio m ORDER BY m.IM_2020 DESC", "MENOS marginados"),
+        ("SELECT NOM_MUN, IM_2020 FROM municipio ORDER BY IM_2020 LIMIT 3", "MÁS marginados"),
+        ("SELECT NOM_MUN, IM_2020 FROM municipio ORDER BY IM_2020 ASC", "MÁS marginados"),
+    ],
+)
+def test_consultar_sql_avisa_del_sentido_de_la_marginacion(datos, sql, esperado):
+    """Antes: ORDER BY indice_marginacion DESC devolvía los MENOS marginados sin ningún aviso."""
+    r = llamar("consultar_sql", {"sql": sql})
+    assert r["filas"] and esperado in r.get("aviso", ""), r
+
+
+def test_consultar_sql_no_avisa_de_marginacion_si_no_toca(datos):
+    for sql in (
+        "SELECT NOM_MUN, POBTOT FROM municipio ORDER BY POBTOT DESC",
+        "SELECT NOM_MUN, -IM_2020 AS marginacion_severidad FROM municipio ORDER BY 2 DESC",
+        "SELECT NOM_MUN, IM_2020 FROM municipio ORDER BY NOM_MUN",
+        "SELECT NOM_MUN, rank() OVER (ORDER BY IM_2020 DESC) AS r FROM municipio ORDER BY NOM_MUN",
+    ):
+        assert "marginad" not in llamar("consultar_sql", {"sql": sql}).get("aviso", ""), sql
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT (SELECT sum(POBTOT) FROM ageb) + (SELECT sum(POBTOT) FROM localidad) + (SELECT sum(POBTOT) FROM municipio) AS t",
+        "SELECT sum(POBTOT) AS t FROM (SELECT POBTOT FROM municipio UNION ALL SELECT POBTOT FROM ageb UNION ALL "
+        "SELECT POBTOT FROM localidad UNION ALL SELECT POBTOT FROM manzana)",
+        "SELECT POBTOT FROM municipio_metricas m JOIN municipio USING (cvegeo) UNION SELECT POBTOT FROM manzana",
+    ],
+)
+def test_consultar_sql_avisa_si_se_juntan_niveles(datos, sql):
+    """Antes: municipio + AGEB + localidad daba un total inflado, con su línea de fuentes y sin aviso."""
+    r = llamar("consultar_sql", {"sql": sql})
+    assert r["filas"] and "niveles distintos" in r["aviso"] and "municipio" in r["aviso"], r
+
+
+def test_consultar_sql_no_avisa_de_niveles_en_usos_normales(datos):
+    for sql in (
+        "SELECT m.NOM_MUN, count(*) AS n FROM ageb a JOIN municipio m ON m.cvegeo = a.cvegeo_mun GROUP BY 1",
+        "SELECT sum(POBTOT) + 1 AS t FROM municipio",
+        "SELECT cvegeo FROM municipio WHERE POBTOT > 900 UNION ALL SELECT cvegeo FROM municipio WHERE POBTOT < 600",
+        "SELECT (SELECT sum(POBTOT) FROM municipio) - (SELECT max(POBTOT) FROM municipio) AS resto",
+    ):
+        assert "niveles" not in llamar("consultar_sql", {"sql": sql}).get("aviso", ""), sql
+
+
+def test_los_errores_del_motor_no_dan_consejos_imposibles(datos):
+    r = llamar("consultar_sql", {"sql": "SELECT columna_que_no_existe FROM municipio"})
+    assert "error" in r and "SET " not in r["error"] and "columna" in r["error"].lower()
