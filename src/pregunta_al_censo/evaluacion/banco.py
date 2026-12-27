@@ -18,9 +18,27 @@ from .calificador import calificar, extraer
 EVALS = RAIZ / "evals"
 PREGUNTAS = EVALS / "preguntas.yaml"
 RESPUESTAS = EVALS / "respuestas.json"
+# Dónde buscar el banco: en el clon del repositorio (``evals/``) y, si el paquete se instaló con pip o uvx, en la
+# copia que viaja dentro del paquete (ver ``force-include`` en pyproject.toml).
+CARPETAS_DEL_BANCO = [EVALS, Path(__file__).resolve().parent / "banco_incluido"]
 
 
-def cargar_preguntas(ruta: Path = PREGUNTAS) -> list[dict]:
+class BancoNoDisponible(FileNotFoundError):
+    """No se encontró el banco de preguntas de evaluación."""
+
+
+def ruta_del_banco(nombre: str) -> Path:
+    for carpeta in CARPETAS_DEL_BANCO:
+        if (carpeta / nombre).exists():
+            return carpeta / nombre
+    raise BancoNoDisponible(
+        f"No se encontró el banco de evaluación ({nombre}). Este comando necesita el banco de preguntas: viene en "
+        "el clon del repositorio (carpeta evals/) y dentro del paquete instalado."
+    )
+
+
+def cargar_preguntas(ruta: Path | None = None) -> list[dict]:
+    ruta = ruta or ruta_del_banco("preguntas.yaml")
     return yaml.safe_load(ruta.read_text(encoding="utf-8"))["preguntas"]
 
 
@@ -101,5 +119,6 @@ def calcular_respuestas(
     return {"meta": meta, "problemas": problemas}
 
 
-def cargar_respuestas(ruta: Path = RESPUESTAS) -> dict:
+def cargar_respuestas(ruta: Path | None = None) -> dict:
+    ruta = ruta or ruta_del_banco("respuestas.json")
     return json.loads(ruta.read_text(encoding="utf-8"))

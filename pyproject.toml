@@ -36,6 +36,12 @@ pregunta-al-censo = "pregunta_al_censo.cli:main"
 [tool.hatch.build.targets.wheel]
 packages = ["src/pregunta_al_censo"]
 
+# El banco de evaluación vive en evals/ (clon). Instalado con pip o uvx viaja dentro del paquete: sin él,
+# `ask` (modo sin modelo) y `eval` no encontraban sus preguntas.
+[tool.hatch.build.targets.wheel.force-include]
+"evals/preguntas.yaml" = "pregunta_al_censo/evaluacion/banco_incluido/preguntas.yaml"
+"evals/respuestas.json" = "pregunta_al_censo/evaluacion/banco_incluido/respuestas.json"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["datos: necesita data/mx.duckdb (corre `pregunta-al-censo datos`)"]

@@ -163,3 +163,99 @@ def test_base_danada_se_dice_en_la_cli(tmp_path):
     with pytest.raises(SystemExit) as e:
         cli.main(["--db", str(mala), "sql", "SELECT 1"])
     assert "no sirve" in str(e.value)
+
+
+# ---------- ronda 2: rutas que no se pueden escribir, carpetas, versión y límites ----------
+
+
+def test_version(capsys):
+    with pytest.raises(SystemExit) as e:
+        cli.main(["--version"])
+    assert e.value.code == 0 and cli.__version__ in capsys.readouterr().out
+
+
+def test_mapa_con_carpeta_como_salida_escribe_dentro(db_sintetica, tmp_path, capsys):
+    """Antes: `--salida carpeta/` creaba `carpeta.png` al lado y avisaba la ruta de la carpeta."""
+    carpeta = tmp_path / "salida"
+    carpeta.mkdir()
+    sql = "SELECT cvegeo, POBTOT AS pct FROM municipio"
+    assert cli.main(["--db", str(db_sintetica), "mapa", sql, "--salida", f"{carpeta}/"]) == 0
+    assert (carpeta / "mapa.png").exists() and not (tmp_path / "salida.png").exists()
+    assert str(carpeta / "mapa.png") in capsys.readouterr().out
+
+
+def test_mapa_en_ruta_que_no_se_puede_escribir_lo_explica(db_sintetica, capsys):
+    sql = "SELECT cvegeo, POBTOT AS pct FROM municipio"
+    for salida in ("/proc/no/se/puede.png", "/proc/no/se/puede.html"):
+        assert cli.main(["--db", str(db_sintetica), "mapa", sql, "--salida", salida]) == 1
+        assert "No se pudo" in capsys.readouterr().err
+
+
+def test_datos_en_carpeta_que_no_se_puede_escribir_lo_explica(monkeypatch, capsys):
+    from pregunta_al_censo.datos import base_prearmada
+
+    def sin_permiso(datos, log=print, **k):
+        (datos / "x").parent.mkdir(parents=True, exist_ok=True)  # lo primero que hace la descarga real
+
+    monkeypatch.setattr(base_prearmada, "obtener_base", sin_permiso)
+    assert cli.main(["datos", "--entidad", "15", "--datos", "/proc/no/se/puede"]) == 1
+    assert "/proc/no/se/puede" in capsys.readouterr().err
+
+
+def test_configurar_en_ruta_que_no_se_puede_escribir_lo_explica(capsys):
+    assert cli.main(["configurar", "desktop", "--escribir", "/proc/no/x.json"]) == 1
+    assert "No se pudo escribir" in capsys.readouterr().err
+
+
+def test_verificar_con_un_archivo_que_no_es_duckdb_lo_explica(tmp_path, capsys):
+    mala = tmp_path / "x.txt"
+    mala.write_text("hola\n")
+    assert cli.main(["--db", str(mala), "verificar"]) == 1
+    assert "no se pudo abrir" in capsys.readouterr().err
+
+
+def test_eval_solo_con_una_pregunta_que_no_existe_lo_dice(db_sintetica):
+    """Antes respondía «Las reservadas exigen --final», que no era el problema."""
+    with pytest.raises(SystemExit) as e:
+        cli.main(["--db", str(db_sintetica), "eval", "--solo", "ZZ99", "--modelo", "claude-cli", "--falso"])
+    assert "No existe la pregunta ZZ99" in str(e.value)
+
+
+def test_sql_y_mapa_corren_en_el_proceso_que_se_puede_matar(db_sintetica):
+    """El límite de tiempo solo se cumple de verdad si el motor está en un proceso aparte (antes: 24 s y más de 100 s)."""
+    from pregunta_al_censo.herramientas.sql_seguro import TIEMPO_MAX_S, EjecutorAislado
+
+    ej = cli._ejecutor(db_sintetica)
+    try:
+        assert isinstance(ej, EjecutorAislado) and ej.tiempo_max_s == TIEMPO_MAX_S
+    finally:
+        ej.cerrar()
+
+
+def test_ask_sin_modelo_cita_solo_las_fuentes_de_las_columnas_usadas(db_sintetica, capsys):
+    """Antes citaba al CONAPO y al Marco Geoestadístico para un dato que es solo del censo."""
+    assert cli.main(["--db", str(db_sintetica), "ask", "¿Cuántos habitantes tenía Ecatepec en el censo 2020?"]) == 0
+    out = capsys.readouterr().out
+    assert "Censo de Población y Vivienda 2020" in out and "CONAPO, Índice" not in out and "Marco Geo" not in out
+
+
+def test_el_banco_se_encuentra_tambien_fuera_del_clon(tmp_path, monkeypatch):
+    """Instalado como paquete no existe `evals/` junto al código: el banco va dentro del paquete o se explica."""
+    from pregunta_al_censo.evaluacion import banco
+
+    assert banco.ruta_del_banco("preguntas.yaml").exists()
+    monkeypatch.setattr(banco, "CARPETAS_DEL_BANCO", [tmp_path / "no-hay"])
+    with pytest.raises(banco.BancoNoDisponible, match="clon"):
+        banco.cargar_preguntas()
+    monkeypatch.setattr(banco, "CARPETAS_DEL_BANCO", [tmp_path / "no-hay", banco.EVALS])
+    assert len(banco.cargar_preguntas()) > 40
+
+
+def test_ask_sin_banco_lo_explica(db_sintetica, tmp_path, monkeypatch, capsys):
+    from pregunta_al_censo.evaluacion import banco
+
+    monkeypatch.setattr(banco, "CARPETAS_DEL_BANCO", [tmp_path / "no-hay"])
+    assert cli.main(["--db", str(db_sintetica), "ask", "una pregunta"]) == 2
+    assert "Modo sin modelo" in capsys.readouterr().out
+    assert cli.main(["--db", str(db_sintetica), "eval"]) == 1
+    assert "clon" in capsys.readouterr().err

@@ -10,6 +10,7 @@ banco, pasando por las mismas rutas de código (configuración MCP, parseo del J
 
 from __future__ import annotations
 
+import atexit
 import json
 import os
 import shutil
@@ -161,6 +162,7 @@ def agente_claude_cli(
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, prefix="censo-mcp-") as f:
         json.dump(config_mcp(ruta_db), f)
         ruta_config = Path(f.name)
+    atexit.register(lambda: ruta_config.unlink(missing_ok=True))  # antes quedaba un archivo temporal por corrida
 
     def correr(p: dict) -> dict:
         try:
